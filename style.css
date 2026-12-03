@@ -1,0 +1,230 @@
+:root {
+    --bg: #f7f3ee;
+    --card: #fff;
+    --ink: #222;
+    --mut: #6b6560;
+    --red: #9b1c1c;
+    --ok: #176b3a;
+    --okbg: #e5f4ea;
+    --nobg: #fbe8e6;
+    --line: #503e2c;
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: system-ui, "Sarabun", "Leelawadee UI", sans-serif;
+    line-height: 1.5
+}
+
+.wrap {
+    max-width: 1000px;
+    margin: auto;
+    padding: 2rem 1rem
+}
+
+h1 {
+    height: 5rem;
+    font-size: 2rem;
+    color: var(--red);
+    margin: 2rem 5rem 1rem
+    
+}
+
+nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px
+}
+
+button,
+select,
+input {
+    font: inherit;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 9px 14px;
+    background: var(--card);
+    color: var(--ink)
+}
+
+button {
+    cursor: pointer
+}
+
+button.primary,
+nav button.on {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 12px
+}
+
+.card-play {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 18px;
+    margin-bottom: 12px
+}
+
+.row {
+    margin-left: 4rem;
+    margin-right: 4rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center
+}
+
+.zh {
+    font-family: "Noto Sans SC", "Microsoft YaHei", "PingFang SC", sans-serif
+}
+
+#hanzi {
+    font-size: clamp(3rem, 16vw, 6rem);
+    text-align: center;
+    margin: 5rem  0;
+    line-height: 1.25
+}
+
+#meta {
+    text-align: center;
+    color: var(--mut)
+}
+
+#ans {
+    width: 100%;
+    font-size: 2rem;
+    text-align: center;
+    margin: 10px 0
+}
+
+.hint {
+    text-align: center;
+    font-size: 1rem;
+    color: #2a2623;
+}
+
+#result {
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 12px
+}
+
+#result.ok {
+    background: var(--okbg)
+}
+
+#result.no {
+    background: var(--nobg)
+}
+
+#result b.t {
+    font-size: 1.15rem
+}
+
+.ok b.t {
+    color: var(--ok)
+}
+
+.no b.t {
+    color: var(--red)
+}
+
+.py {
+    font-size: 1.5rem
+}
+
+.th {
+    font-size: 1.2rem;
+    font-weight: 600
+}
+
+.ex {
+    font-size: 1.2rem
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px
+}
+
+.stats div {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    text-align: center;
+    padding: 8px 2px;
+    font-size: .8rem
+}
+
+.stats strong {
+    display: block;
+    font-size: 1.35rem
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .92rem
+}
+
+td,
+th {
+    border-bottom: 1px solid var(--line);
+    padding: 7px 4px;
+    text-align: left;
+    vertical-align: top
+}
+
+td.zh {
+    font-size: 1.35rem
+}
+
+[hidden] {
+    display: none !important
+}
+
+.chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 12px
+}
+
+.chips button {
+    padding: 7px 12px;
+    border-radius: 20px
+}
+
+.chips button.on {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff
+}
+
+.en {
+    font-size: 1.2rem;
+    font-weight: 600
+}
+
+.pos {
+    color: var(--mut);
+    font-size: .9rem
+}

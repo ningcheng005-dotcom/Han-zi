@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>ฝึกจำตัวจีน HSK 3.0</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <h1>ฝึกจำตัวจีน </h1>
+        <hr>
+    <div class="wrap">
+        <div class="chips" id="levels"></div>
+        <nav><button id="tabQuiz" class="on">ฝึกตอบ</button><button id="tabLog">ผลของฉัน</button></nav>
+        <div class="stats">
+            <div><strong id="sNew">0</strong>ยังไม่เคยตอบ</div>
+            <div><strong id="sOk" style="color:var(--ok)">0</strong>ล่าสุดตอบถูก</div>
+            <div><strong id="sNo" style="color:var(--red)">0</strong>ล่าสุดตอบผิด</div>
+            <div><strong id="sPct">–</strong>ความแม่นยำ</div>
+        </div>
+        <p id="warn" class="hint" style="color:var(--red)" hidden>เบราว์เซอร์นี้บันทึกข้อมูลไม่ได้ ผลจะหายเมื่อปิดหน้า
+            กรุณากด “สำรองข้อมูล” ในหน้าผลของฉัน</p>
+
+        <section id="quiz">
+            <div class="card">
+                <div class="row">
+                    <select id="mode" aria-label="ชุดคำ">
+                        <option value="all">ทุกคำ</option>
+                        <option value="new">คำที่ยังไม่เคยตอบ</option>
+                        <option value="wrong">ทบทวนคำที่ตอบผิด</option>
+                        <option value="right">ทบทวนคำที่ตอบถูก</option>
+                    </select>
+                    <span>ข้อ <input id="from" type="number" min="1" value="1" style="width:90px"> ถึง <input id="to"
+                            type="number" min="1" value="1" style="width:90px"></span>
+                </div>
+                <div class="row" style="margin-top:8px">
+                    <label><input type="checkbox" id="shuffle" checked> สุ่มลำดับ</label>
+                    <label><input type="checkbox" id="tone" checked> ต้องใส่วรรณยุกต์</label>
+                    <button id="start" class="primary">เริ่มรอบใหม่</button>
+                </div>
+            </div>
+            <div class="card-play">
+                <div id="empty" hidden></div>
+                <div id="play">
+                    <div id="meta"></div>
+                    <div id="hanzi" class="zh" lang="zh-CN"></div>
+                    <div id="form">
+                        <input id="ans" placeholder="พิมพ์พินอิน" autocomplete="off" autocapitalize="off"
+                            autocorrect="off" spellcheck="false">
+                        <div class="hint">กด Enter เพื่อส่ง และกดอีกครั้งเพื่อไปข้อถัดไป</div>
+                        <div class="row" style="margin-top:10px"><button type="button" class="primary"
+                                id="send">ส่งคำตอบ</button><button type="button" id="giveup">ไม่รู้ (ดูเฉลย)</button>
+                        </div>
+                    </div>
+                    <div id="result" hidden aria-live="polite"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="log" hidden>
+            <div class="card">
+                <div class="row">
+                    <select id="filter" aria-label="กรองผล">
+                        <option value="wrong">ล่าสุดตอบผิด</option>
+                        <option value="right">ล่าสุดตอบถูก</option>
+                        <option value="ever">เคยตอบผิด</option>
+                        <option value="done">ที่ตอบแล้วทั้งหมด</option>
+                    </select>
+                    <button id="review" class="primary">ทบทวนรายการนี้</button>
+                </div>
+                <div class="row" style="margin-top:8px"><button id="export">สำรองข้อมูล</button><button
+                        id="importBtn">กู้ข้อมูล</button><button id="reset">ล้างผลระดับนี้</button><input id="file"
+                        type="file" accept=".json" hidden></div>
+                <div id="msg" class="hint" aria-live="polite"></div>
+            </div>
+            <div class="card">
+                <div id="count" class="hint"></div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>คำ</th>
+                            <th>พินอิน / คำแปล</th>
+                            <th>ถูก</th>
+                            <th>ผิด</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rows"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+    <script>var HSK_DATA = {};</script>
+    <script src="app.js"></script>
+</body>
+
+</html>
