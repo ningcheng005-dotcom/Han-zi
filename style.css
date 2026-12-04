@@ -8,8 +8,21 @@
     --okbg: #e5f4ea;
     --nobg: #fbe8e6;
     --line: #503e2c;
+    --line-2:#2a2623;
 }
-
+:root[data-theme="dark"] {
+        --bg: #16130f;
+        --card:#221e19;
+        --ink: #eee8df;
+        --mut: #a39a8f;
+        --red: #c0392b;
+        --ok: #4ec47c;
+        --okbg: #17301f;
+        --nobg: #3a1c1a;
+        --line: #4a4238;
+        --line-2:#bbb7b4;
+        color-scheme: dark;
+    }
 * {
     box-sizing: border-box
 }
@@ -28,11 +41,17 @@ body {
     padding: 2rem 1rem
 }
 
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0 5rem;
+    margin-top: 2rem;
+}
 h1 {
     height: 5rem;
     font-size: 2rem;
     color: var(--red);
-    margin: 2rem 5rem 1rem
     
 }
 
@@ -116,13 +135,21 @@ nav button.on {
 .hint {
     text-align: center;
     font-size: 1rem;
-    color: #2a2623;
+    color: var(--line-2);
 }
 
 #result {
     border-radius: 12px;
     padding: 14px;
-    margin-top: 12px
+    margin-top: 12px;
+    height: 10rem;      /* ความสูงคงที่ */
+    overflow-y: auto;   /* ถ้าเฉลยยาว ให้เลื่อนดูในกล่อง */
+    text-align: center;
+}
+
+#result[hidden] {
+    display: block !important;
+    visibility: hidden; /* มองไม่เห็น แต่ยังกินพื้นที่ */
 }
 
 #result.ok {
@@ -227,4 +254,30 @@ td.zh {
 .pos {
     color: var(--mut);
     font-size: .9rem
+}
+
+/*จอมือถือ*/
+@media only screen and (max-width: 450px) {
+
+h1 {
+    height: 4rem;
+    font-size: 1.5rem;
+    margin: 2rem 2rem 0
+}
+.row {
+    margin-left: 2rem;
+    margin-right: 2rem;
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+span{
+    display: flex;
+    margin: 0.5rem;
+}
+span input{
+    margin: 0 0.5rem;
+}
 }

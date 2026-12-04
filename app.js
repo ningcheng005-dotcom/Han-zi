@@ -95,14 +95,13 @@ function grade(gaveUp) {
   const input = $('ans').value.trim();
   if (!gaveUp && !input) { $('ans').focus(); return }
   const same = WORDS.filter(w => w.zh === cur.zh);
-  const ok = !gaveUp && same.some(w => matches(input, w.py, $('tone').checked));
-  const toneOnly = !ok && !gaveUp && same.some(w => matches(input, w.py, false));
+  const ok = !gaveUp && same.some(w => matches(input, w.py, false));
   const p = P[cur.id] || (P[cur.id] = { c: 0, w: 0, ok: false, t: 0 });
   p[ok ? 'c' : 'w']++; p.ok = ok; p.t = Date.now(); save();
   score[ok ? 0 : 1]++; answered = true;
   if (!ok) { missed.add(cur); if (repeat) queue.push(cur) }
   const r = $('result'); r.className = ok ? 'ok' : 'no'; r.hidden = false; r.replaceChildren();
-  r.append(el('b', ok ? '✓ ถูกต้อง' : gaveUp ? 'เฉลย (นับเป็นตอบผิด)' : toneOnly ? '✗ ตัวสะกดถูก แต่วรรณยุกต์ผิด' : '✗ ยังไม่ถูก', 't'));
+  r.append(el('b', ok ? '✓ ถูกต้อง' : gaveUp ? 'เฉลย (นับเป็นตอบผิด)' : '✗ ยังไม่ถูก', 't'));
   if (input && !ok) r.append(el('div', 'คำตอบของคุณ: ' + input, 'hint'));
   for (const w of same) {
     r.append(el('div', w.py.split('|').join('  /  '), 'py'), el('div', w.en, 'en'));
@@ -125,37 +124,42 @@ function stats() {
   const v = Object.values(P), ok = v.filter(p => p.ok).length;
   const c = v.reduce((s, p) => s + p.c, 0), w = v.reduce((s, p) => s + p.w, 0);
   $('sNew').textContent = WORDS.length - v.length; $('sOk').textContent = ok; $('sNo').textContent = v.length - ok;
-  $('sPct').textContent = c + w ? Math.round(100 * c / (c + w)) + '%' : '–';}
-  const listed = () => WORDS.filter(w => inSet(w, $('filter').value)).sort((a, b) => P[b.id].t - P[a.id].t);
-  function table() {
-    const list = listed(); $('count').textContent = list.length ? `${list.length} คำ (ตอบล่าสุดอยู่บน)` : 'ยังไม่มีคำในรายการนี้';
-    $('review').disabled = !list.length;
-    $('rows').replaceChildren(...list.map(w => {
-      const tr = document.createElement('tr'), mid = el('td', w.py.split('|')[0]);
-      mid.append(el('div', w.en, 'hint'));
-      tr.append(el('td', w.zh, 'zh'), mid, el('td', P[w.id].c), el('td', P[w.id].w)); return tr
-    }));
-  }
-  function tab(log) { $('log').hidden = !log; $('quiz').hidden = log; $('tabLog').classList.toggle('on', log); $('tabQuiz').classList.toggle('on', !log); if (log) table() }
-  $('tabQuiz').onclick = () => tab(false); $('tabLog').onclick = () => tab(true);
-  $('filter').onchange = table;
-  function review(list) { custom = list; again = true; tab(false); start() }
-  $('review').onclick = () => { const list = listed(); if ($('filter').value === 'wrong') review(list); else { custom = list; tab(false); start() } };
+  $('sPct').textContent = c + w ? Math.round(100 * c / (c + w)) + '%' : '–';
+}
+const listed = () => WORDS.filter(w => inSet(w, $('filter').value)).sort((a, b) => P[b.id].t - P[a.id].t);
+function table() {
+  const list = listed(); $('count').textContent = list.length ? `${list.length} คำ (ตอบล่าสุดอยู่บน)` : 'ยังไม่มีคำในรายการนี้';
+  $('review').disabled = !list.length;
+  $('rows').replaceChildren(...list.map(w => {
+    const tr = document.createElement('tr'), mid = el('td', w.py.split('|')[0]);
+    mid.append(el('div', w.en, 'hint'));
+    tr.append(el('td', w.zh, 'zh'), mid, el('td', P[w.id].c), el('td', P[w.id].w)); return tr
+  }));
+}
+function tab(log) { $('log').hidden = !log; $('quiz').hidden = log; $('tabLog').classList.toggle('on', log); $('tabQuiz').classList.toggle('on', !log); if (log) table() }
+$('tabQuiz').onclick = () => tab(false); $('tabLog').onclick = () => tab(true);
+$('filter').onchange = table;
+function review(list) { custom = list; again = true; tab(false); start() }
+$('review').onclick = () => { const list = listed(); if ($('filter').value === 'wrong') review(list); else { custom = list; tab(false); start() } };
 
-  $('export').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(all)], { type: 'application/json' })); a.download = 'hsk3-progress.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) };
-  $('importBtn').onclick = () => $('file').click();
-  $('file').onchange = async e => {
-    const f = e.target.files[0]; if (!f) return;
-    try {
-      const data = clean(JSON.parse(await f.text())); if (!Object.values(data).some(l => Object.keys(l).length)) throw 0;
-      all = data; P = all[LV]; save(); stats(); table(); start(); $('msg').textContent = 'กู้ข้อมูลแล้ว (ทุกระดับ)'
-    }
-    catch (err) { $('msg').textContent = 'อ่านไฟล์สำรองไม่ได้' } e.target.value = ''
-  };
-  $('reset').onclick = () => {
-    const b = $('reset');
-    if (!armed) { b.textContent = 'กดอีกครั้งเพื่อยืนยันการล้าง'; armed = setTimeout(() => { armed = 0; b.textContent = 'ล้างผลระดับนี้' }, 4000); return }
-    clearTimeout(armed); armed = 0; b.textContent = 'ล้างผลระดับนี้'; all[LV] = {}; P = all[LV]; save(); stats(); table(); start(); $('msg').textContent = 'ล้างผลของระดับนี้แล้ว'
-  };
-  let last = '4'; try { last = localStorage.getItem(LASTKEY) || '4' } catch (e) { }
-  setLevel(LEVELS.some(l => l[0] === last) ? last : '4');
+$('export').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(all)], { type: 'application/json' })); a.download = 'hsk3-progress.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) };
+$('importBtn').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const data = clean(JSON.parse(await f.text())); if (!Object.values(data).some(l => Object.keys(l).length)) throw 0;
+    all = data; P = all[LV]; save(); stats(); table(); start(); $('msg').textContent = 'กู้ข้อมูลแล้ว (ทุกระดับ)'
+  }
+  catch (err) { $('msg').textContent = 'อ่านไฟล์สำรองไม่ได้' } e.target.value = ''
+};
+$('reset').onclick = () => {
+  const b = $('reset');
+  if (!armed) { b.textContent = 'กดอีกครั้งเพื่อยืนยันการล้าง'; armed = setTimeout(() => { armed = 0; b.textContent = 'ล้างผลระดับนี้' }, 4000); return }
+  clearTimeout(armed); armed = 0; b.textContent = 'ล้างผลระดับนี้'; all[LV] = {}; P = all[LV]; save(); stats(); table(); start(); $('msg').textContent = 'ล้างผลของระดับนี้แล้ว'
+};
+let last = '4'; try { last = localStorage.getItem(LASTKEY) || '4' } catch (e) { }
+setLevel(LEVELS.some(l => l[0] === last) ? last : '4');
+
+const T = document.documentElement; 
+try { if (localStorage.getItem('theme') === 'dark') T.dataset.theme = 'dark' } catch (e) { } 
+$('theme').onclick = () => { const d = T.dataset.theme === 'dark'; d ? delete T.dataset.theme : T.dataset.theme = 'dark'; try { localStorage.setItem('theme', d ? 'light' : 'dark') } catch (e) { } };
