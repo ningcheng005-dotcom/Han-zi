@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>ฝึกจำตัวจีน HSK 3.0</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -11,8 +11,12 @@
 <body>
     <div class="header">
         <h1>ฝึกจำตัวจีน </h1>
-        <button type="button" id="theme">🌙</button>
+        <div class="hbtns">
+            <a class="btnlink" href="vocab.html">→ คลังคำศัพท์</a>
+            <button type="button" id="theme">🌙</button>
+        </div>
     </div>
+
     <div class="wrap">
         <div class="chips" id="levels"></div>
         <nav><button id="tabQuiz" class="on">ฝึกตอบ</button><button id="tabLog">ผลของฉัน</button></nav>
@@ -28,14 +32,16 @@
         <section id="quiz">
             <div class="card">
                 <div class="row">
-                    <select id="mode" aria-label="ชุดคำ">
+                    <div class="row pick">
+                        <select id="mode" aria-label="ชุดคำ">
                         <option value="all">ทุกคำ</option>
                         <option value="new">คำที่ยังไม่เคยตอบ</option>
                         <option value="wrong">ทบทวนคำที่ตอบผิด</option>
                         <option value="right">ทบทวนคำที่ตอบถูก</option>
                     </select>
-                    <span> ข้อ <input id="from" type="number" min="1" value="1" style="width:90px"> ถึง <input id="to"
-                            type="number" min="1" value="1" style="width:90px"></span>
+                    <span class="range">ข้อ <input id="from" type="number" inputmode="numeric" min="1" value="1"> ถึง <input id="to"
+                            type="number" inputmode="numeric" min="1" value="1"></span>
+                    </div>
                 </div>
                 <div class="row" style="margin-top:8px">
                     <label><input type="checkbox" id="shuffle" checked> สุ่มลำดับ</label>
@@ -50,7 +56,7 @@
                     <div id="result" hidden aria-live="polite"></div>
                     <div id="form">
                         <input id="ans" placeholder="พิมพ์พินอิน" autocomplete="off" autocapitalize="off"
-                            autocorrect="off" spellcheck="false">
+                                autocorrect="off" spellcheck="false" enterkeyhint="send">
                         <div class="hint">กด Enter เพื่อส่ง และกดอีกครั้งเพื่อไปข้อถัดไป</div>
                         <div class="row" style="margin-top:10px"><button type="button" class="primary"
                                 id="send">ส่งคำตอบ</button><button type="button" id="giveup">ไม่รู้ (ดูเฉลย)</button>
@@ -81,7 +87,7 @@
                 <table>
                     <thead>
                         <tr>
-                            <th>คำ</th>
+                            <th>คำ (กดดูทีละตัว)</th>
                             <th>พินอิน / คำแปล</th>
                             <th>ถูก</th>
                             <th>ผิด</th>
@@ -92,7 +98,23 @@
             </div>
         </section>
     </div>
+
+    <div id="charModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="cmWord">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div>
+                    <div id="cmWord" class="zh" lang="zh-CN"></div>
+                    <div id="cmWordInfo" class="hint" style="text-align:left"></div>
+                </div>
+                <button type="button" id="cmClose" aria-label="ปิด">✕</button>
+            </div>
+            <div id="cmTabs" class="chips"></div>
+            <div id="cmBody"></div>
+        </div>
+    </div>
+
     <script>var HSK_DATA = {};</script>
+    <script src="data/chars.js"></script>
     <script src="app.js"></script>
 </body>
 

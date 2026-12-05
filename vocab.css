@@ -1,0 +1,197 @@
+.v-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .v-search {
+            width: 100%;
+            font-size: 1.05rem;
+        }
+        .v-opts {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .v-checks {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .v-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+            gap: 10px;
+        }
+        .v-item {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color .15s, transform .1s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+        }
+        .v-item:hover {
+            border-color: var(--red);
+            transform: translateY(-1px);
+        }
+        .v-item-zh {
+            font-size: 1.45rem;
+            line-height: 1.25;
+        }
+        .v-item-py {
+            font-size: .85rem;
+            color: var(--red);
+        }
+        .v-item-th {
+            font-size: .8rem;
+            color: var(--mut);
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .v-modal-card {
+            max-width: 560px;
+            max-height: 90vh;
+            height: min(860px, 85vh);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        .v-modal-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+        }
+        .v-modal-meta {
+            color: var(--mut);
+            font-size: .95rem;
+            margin: 0 auto;
+        }
+        .v-modal-zh {
+            font-size: clamp(2.8rem, 12vw, 4.2rem);
+            line-height: 1.2;
+            margin: 8px 0 4px;
+        }
+        .v-modal-py {
+            font-size: 1.4rem;
+            color: var(--red);
+            margin-bottom: 4px;
+        }
+        .v-modal-th {
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        .v-modal-en {
+            font-size: .95rem;
+            color: var(--mut);
+            margin-top: 2px;
+        }
+        .v-char-box {
+            margin-top: 1rem;
+            padding-top: 0.8rem;
+            padding-bottom: 0.5rem;
+            border-top: 1px solid var(--line);
+            text-align: left;
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .v-char-title {
+            font-size: .9rem;
+            color: var(--mut);
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .v-char-box .chips {
+            justify-content: center;
+        }
+        .v-modal-nav {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: auto;
+            padding-top: 14px;
+            border-top: 1px solid var(--line);
+            flex-shrink: 0;
+        }
+        .v-modal-nav button:disabled {
+            opacity: .45;
+            cursor: default;
+        }
+        #vmCharBody {
+            flex: 1;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #vmCharBody .cm-detail,
+        #vmCharBody .cm-rel-title {
+            flex-shrink: 0;
+        }
+
+        #vmCharBody .cm-rel {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;         /* เลื่อนเฉพาะรายการคำศัพท์ที่เกี่ยวข้อง */
+            padding-right: 4px;
+        }
+        .v-modal-card {
+    height: min(860px, 85vh);
+    height: min(860px, 85dvh);
+    max-height: 90vh;
+    max-height: 90dvh;
+}
+
+.v-modal-zh {
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .v-grid {
+        grid-template-columns: repeat(auto-fill, minmax(95px, 1fr));
+        gap: 8px;
+    }
+
+    .v-modal-card {
+        height: 94vh;
+        height: 94dvh;
+        max-height: 94vh;
+        max-height: 94dvh;
+        padding: 14px;
+    }
+
+    .v-modal-nav button {
+        flex: 1;
+    }
+}
+
+@media (max-height: 700px) {
+    .v-modal-card {
+        overflow-y: auto;
+    }
+
+    .v-modal-card > * {
+        flex-shrink: 0;
+    }
+
+    .v-char-box,
+    #vmCharBody,
+    #vmCharBody .cm-rel {
+        flex: none;
+        overflow: visible;
+    }
+}
