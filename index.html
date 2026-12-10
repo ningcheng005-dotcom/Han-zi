@@ -113,6 +113,20 @@
         </div>
     </div>
 
+    <div id="reviewModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="rvTitle">
+        <div class="modal-card rv-card">
+            <div class="modal-head">
+                <div id="rvTitle" class="rv-title"></div>
+                <button type="button" id="rvClose" aria-label="ปิด">✕</button>
+            </div>
+            <div id="rvList"></div>
+            <div class="rv-actions">
+                <button type="button" id="rvStart" class="primary">เริ่มทบทวน</button>
+                <button type="button" id="rvCancel">ปิด</button>
+            </div>
+        </div>
+    </div>
+
     <script>var HSK_DATA = {};</script>
     <script src="data/chars.js"></script>
     <script src="app.js"></script>

@@ -673,3 +673,15 @@ td,
         padding: 6px 4px;
     }
 }
+
+/* ---------- หน้าต่างรายการคำที่จะทบทวน ---------- */
+.rv-card { display: flex; flex-direction: column; height: min(680px, 90vh); height: min(680px, 90dvh); overflow: hidden; padding: 16px 20px; }
+.rv-title { font-size: 1.2rem; font-weight: 700; color: var(--red); }
+#rvList { flex: 1; min-height: 0; overflow-y: auto; }
+.rv-item { display: flex; gap: 12px; align-items: baseline; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.rv-zh { font-size: 1.5rem; color: var(--red); min-width: 4.5rem; flex-shrink: 0; }
+.rv-desc { flex: 1; min-width: 0; font-size: .95rem; overflow-wrap: anywhere; }
+.rv-py { color: var(--mut); font-size: .85rem; }
+.rv-n { font-size: .8rem; color: var(--mut); white-space: nowrap; }
+.rv-actions { display: flex; gap: 10px; padding-top: 12px; flex-shrink: 0; }
+.rv-actions button { flex: 1; }

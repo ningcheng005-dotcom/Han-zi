@@ -22,7 +22,7 @@
         <div class="chips" id="levels"></div>
 
         <div class="card v-controls">
-            <input id="q" class="v-search" type="search" placeholder="ค้นหาคำจีน / พินอิน / คำแปล" autocomplete="off">
+            <input id="q" class="v-search" type="search" placeholder="ค้นหาทั้งคลัง: ตัวจีน / พินอิน / คำแปล" autocomplete="off">
             <div class="v-opts">
                 <div class="v-checks">
                     <label><input type="checkbox" id="showPy"> แสดงพินอิน</label>
@@ -33,6 +33,7 @@
         </div>
 
         <div id="grid" class="v-grid"></div>
+        <button type="button" id="vMore" class="primary v-more" hidden></button>
         <p id="vEmpty" class="hint" hidden>ไม่พบคำศัพท์ที่ตรงกับการค้นหา</p>
     </div>
 
@@ -47,6 +48,8 @@
             <div id="vmPy" class="v-modal-py"></div>
             <div id="vmTh" class="v-modal-th"></div>
             <div id="vmEn" class="v-modal-en"></div>
+            <div id="vmPos" class="v-modal-en"></div>
+            <button type="button" id="vmStroke" class="v-stroke">✍ ดูลำดับการเขียน (แอนิเมชัน)</button>
 
             <div id="vmCharBox" class="v-char-box" hidden>
                 <div class="v-char-title">กดที่ตัวอักษรเพื่อดูความหมายเดี่ยว</div>
@@ -57,6 +60,25 @@
             <div class="v-modal-nav">
                 <button type="button" id="vmPrev">← คำก่อนหน้า</button>
                 <button type="button" id="vmNext">คำถัดไป →</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="strokeModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="swTitle">
+        <div class="modal-card sw-card">
+            <div class="modal-head">
+                <div id="swTitle" class="sw-title zh" lang="zh-CN"></div>
+                <button type="button" id="swClose" aria-label="ปิด">✕</button>
+            </div>
+            <div id="swBox" class="sw-box"></div>
+            <div id="swMsg" class="hint"></div>
+            <div class="sw-actions">
+                <button type="button" id="swReplay" class="primary">▶ เล่นซ้ำทั้งคำ</button>
+                <select id="swSpeed" aria-label="ความเร็ว">
+                    <option value="0.6">ช้า</option>
+                    <option value="1" selected>ปกติ</option>
+                    <option value="2">เร็ว</option>
+                </select>
             </div>
         </div>
     </div>

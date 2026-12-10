@@ -2,7 +2,7 @@
 const LEVELS = [['2', 'HSK 2', 772], ['3', 'HSK 3', 973], ['4', 'HSK 4', 1000], ['5', 'HSK 5', 1071], ['6', 'HSK 6', 1140], ['7-9', 'HSK 7–9', 5636]];
 const KEY = 'hsk3-progress-v2', LASTKEY = 'hsk3-last-level';
 const $ = id => document.getElementById(id);
-let all = {}, LV = '4', WORDS = [], P = {}, queue = [], pos = 0, cur = null, answered = false, score = [0, 0], custom = null, repeat = false, again = false, missed = new Set(), armed = 0;
+let all = {}, LV = '4', WORDS = [], P = {}, queue = [], pos = 0, cur = null, answered = false, score = [0, 0], custom = null, customWrong = false, rangeMax = 0, repeat = false, again = false, missed = new Set(), armed = 0;
 
 const isHanzi = ch => ch >= '\u4e00' && ch <= '\u9fff';
 
@@ -29,7 +29,7 @@ function setLevel(lv) {
     WORDS = HSK_DATA[lv].map(r => ({ id: r[0], zh: r[1], py: r[2], pos: r[3], en: r[5] || r[4] }));
     P = all[lv];
     document.querySelectorAll('#levels button').forEach(b => b.classList.toggle('on', b.dataset.lv === lv));
-    $('from').max = $('to').max = WORDS.length; $('from').value = 1; $('to').value = WORDS.length;
+    setRange(true);
     stats(); if (!$('log').hidden) table(); start();
   });
 }
@@ -64,17 +64,59 @@ function inSet(w, m) {
   if (m === 'new') return !p; if (m === 'wrong') return p && !p.ok; if (m === 'right') return p && p.ok;
   if (m === 'ever') return p && p.w > 0; if (m === 'done') return !!p; return true
 }
-function start() {
-  let list; repeat = again; again = false; missed = new Set();
-  if (custom) { list = custom; custom = null }
+/* ช่วง "ข้อ ถึง" นับตามจำนวนคำในชุดที่เลือก (เช่น ผิด 50 คำ ก็ใส่ได้ไม่เกิน 50) */
+function setRange(reset) {
+  const n = WORDS.filter(w => inSet(w, $('mode').value)).length, f = $('from'), t = $('to');
+  const wasMax = +t.value >= rangeMax; rangeMax = n;
+  f.min = t.min = n ? 1 : 0; f.max = t.max = n;
+  if (reset || wasMax) { f.value = n ? 1 : 0; t.value = n } else clampRange(true)
+}
+function clampRange(full) {
+  for (const e of [$('from'), $('to')]) {
+    if (e.value === '' && !full) continue;
+    let v = Math.floor(+e.value) || 0;
+    if (v > rangeMax) v = rangeMax;
+    if ((full || e.value !== '') && v < 1 && rangeMax) v = 1;
+    e.value = v
+  }
+}
+['from', 'to'].forEach(id => { $(id).addEventListener('input', () => clampRange(false)); $(id).addEventListener('change', () => clampRange(true)) });
+$('mode').onchange = () => setRange(true);
+
+function start(preview) {
+  let list, wrongRun = false; repeat = again; again = false; missed = new Set();
+  if (custom) { list = custom; wrongRun = customWrong; custom = null; customWrong = false }
   else {
-    const a = +$('from').value || 1, b = +$('to').value || WORDS.length, m = $('mode').value;
-    list = WORDS.filter(w => w.id >= Math.min(a, b) && w.id <= Math.max(a, b) && inSet(w, m))
+    const m = $('mode').value; wrongRun = m === 'wrong';
+    const set = WORDS.filter(w => inSet(w, m));
+    setRange(false); clampRange(true);
+    const a = +$('from').value || 1, b = +$('to').value || set.length;
+    list = set.slice(Math.min(a, b) - 1, Math.max(a, b))
   }
   queue = list.slice();
   if ($('shuffle').checked) for (let i = queue.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[queue[i], queue[j]] = [queue[j], queue[i]] }
   pos = 0; score = [0, 0]; show();
+  if (preview && wrongRun && list.length) openReview(list)
 }
+
+/* ---------- หน้าต่างแสดงคำที่จะทบทวน ---------- */
+function openReview(list) {
+  $('rvTitle').textContent = `ทบทวนคำที่เคยตอบผิด (${list.length} คำ)`;
+  $('rvList').replaceChildren(...list.slice().sort((a, b) => a.id - b.id).map(w => {
+    const it = document.createElement('div'); it.className = 'rv-item';
+    const d = document.createElement('div'); d.className = 'rv-desc';
+    d.append(el('div', w.py.split('|')[0], 'rv-py'), el('div', w.en));
+    const p = P[w.id];
+    it.append(el('div', w.zh, 'rv-zh zh'), d, el('div', p && p.w ? `ผิด ${p.w}` : '', 'rv-n'));
+    return it
+  }));
+  $('rvList').scrollTop = 0;
+  $('ans').blur(); $('reviewModal').hidden = false; $('rvStart').focus()
+}
+function closeReview() { $('reviewModal').hidden = true; if (cur && !answered) $('ans').focus() }
+$('rvStart').onclick = closeReview; $('rvCancel').onclick = closeReview; $('rvClose').onclick = closeReview;
+$('reviewModal').onclick = e => { if (e.target === $('reviewModal')) closeReview() };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('reviewModal').hidden) closeReview() });
 function el(tag, text, cls) { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e }
 
 function show() {
@@ -115,12 +157,12 @@ function grade(gaveUp) {
   $('send').focus({ preventScroll: true });
   stats();
 }
-function act(){if(!cur)return;if(answered){pos++;show()}else grade(!$('ans').value.trim())}
+function act(){if(!cur||!$('reviewModal').hidden)return;if(answered){pos++;show()}else grade(!$('ans').value.trim())}
 $('send').onclick = act;
 $('ans').addEventListener('keydown', e => { if (e.key !== 'Enter') return; e.preventDefault(); if (!e.repeat && !e.isComposing) act() });
 $('send').addEventListener('keydown', e => { if (e.repeat) e.preventDefault() });
 $('giveup').onclick = () => grade(true);
-$('start').onclick = start;
+$('start').onclick = () => start(true);
 
 /* ---------- ดูความหมายตัวอักษรจีนเดี่ยว (Modal ในหน้าผลของฉัน) ---------- */
 function getCharInfo(ch) {
@@ -214,6 +256,7 @@ function stats() {
   const c = v.reduce((s, p) => s + p.c, 0), w = v.reduce((s, p) => s + p.w, 0);
   $('sNew').textContent = WORDS.length - v.length; $('sOk').textContent = ok; $('sNo').textContent = v.length - ok;
   $('sPct').textContent = c + w ? Math.round(100 * c / (c + w)) + '%' : '–';
+  setRange(false)
 }
 const listed = () => WORDS.filter(w => inSet(w, $('filter').value)).sort((a, b) => P[b.id].t - P[a.id].t);
 function table() {
@@ -231,8 +274,8 @@ function table() {
 function tab(log) { $('log').hidden = !log; $('quiz').hidden = log; $('tabLog').classList.toggle('on', log); $('tabQuiz').classList.toggle('on', !log); if (log) table() }
 $('tabQuiz').onclick = () => tab(false); $('tabLog').onclick = () => tab(true);
 $('filter').onchange = table;
-function review(list) { custom = list; again = true; tab(false); start() }
-$('review').onclick = () => { const list = listed(); if ($('filter').value === 'wrong') review(list); else { custom = list; tab(false); start() } };
+function review(list) { custom = list; customWrong = true; again = true; tab(false); start(true) }
+$('review').onclick = () => { const list = listed(); const f = $('filter').value; if (f === 'wrong') review(list); else { custom = list; customWrong = f === 'ever'; tab(false); start(true) } };
 
 $('export').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(all)], { type: 'application/json' })); a.download = 'hsk3-progress.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) };
 $('importBtn').onclick = () => $('file').click();
