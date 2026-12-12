@@ -6,130 +6,91 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>ฝึกจำตัวจีน HSK 3.0</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="vocab.css">
+    <link rel="stylesheet" href="theme.css">
 </head>
 
-<body>
-    <div class="header">
-        <h1>ฝึกจำตัวจีน </h1>
-        <div class="hbtns">
-            <a class="btnlink" href="vocab.html">→ คลังคำศัพท์</a>
-            <button type="button" id="theme">🌙</button>
+<body class="home">
+    <!-- ฉากหลังฝ้าตอนเปิดผลค้นหา: บังทั้งหน้าไม่ให้กดของข้างหลัง กดที่นี่เพื่อปิด -->
+    <div id="resBack" class="res-back" hidden></div>
+    <div class="header navbar">
+        <div class="nav-row">
+            <h1>ฝึกจำตัวจีน</h1><button type="button" id="theme">🌙</button>
+        </div>
+        <div class="nav-prog">
+            <span><strong id="aOk">0</strong> / <span id="aAll">11,000</span> คำที่ตอบถูก</span>
+            <div class="bar" id="aBar"><i id="aFill" style="width:0%"></i></div>
+        </div>
+        <input id="q" class="v-search" type="search" placeholder="🔎 ค้นหาคำศัพท์ทั้งคลัง: ตัวจีน / พินอิน / คำแปล"
+            autocomplete="off">
+        <!-- ป๊อปอัปผลค้นหา: เด้งใต้ navbar เมื่อพิมพ์ในช่องค้นหา -->
+        <div id="resPop" class="res-pop" hidden>
+            <div class="res-head">
+                <span id="vCount" class="pos"></span>
+                <button type="button" id="resClose" aria-label="ปิด">✕</button>
+            </div>
+            <div class="res-body">
+                <div id="grid" class="v-grid"></div>
+                <button type="button" id="vMore" class="primary v-more" hidden></button>
+                <p id="vEmpty" class="hint" hidden>ไม่พบคำศัพท์ที่ตรงกับการค้นหา</p>
+            </div>
         </div>
     </div>
 
     <div class="wrap">
-        <div class="chips" id="levels"></div>
-        <nav><button id="tabQuiz" class="on">ฝึกตอบ</button><button id="tabLog">ผลของฉัน</button></nav>
-        <div class="stats">
-            <div><strong id="sNew">0</strong>ยังไม่เคยตอบ</div>
-            <div><strong id="sOk" style="color:var(--ok)">0</strong>ล่าสุดตอบถูก</div>
-            <div><strong id="sNo" style="color:var(--red)">0</strong>ล่าสุดตอบผิด</div>
-            <div><strong id="sPct">–</strong>ความแม่นยำ</div>
-        </div>
-        <p id="warn" class="hint" style="color:var(--red)" hidden>เบราว์เซอร์นี้บันทึกข้อมูลไม่ได้ ผลจะหายเมื่อปิดหน้า
-            กรุณากด “สำรองข้อมูล” ในหน้าผลของฉัน</p>
-
-        <section id="quiz">
-            <div class="card">
-                <div class="row">
-                    <div class="row pick">
-                        <select id="mode" aria-label="ชุดคำ">
-                        <option value="all">ทุกคำ</option>
-                        <option value="new">คำที่ยังไม่เคยตอบ</option>
-                        <option value="wrong">ทบทวนคำที่ตอบผิด</option>
-                        <option value="right">ทบทวนคำที่ตอบถูก</option>
-                    </select>
-                    <span class="range">ข้อ <input id="from" type="number" inputmode="numeric" min="1" value="1"> ถึง <input id="to"
-                            type="number" inputmode="numeric" min="1" value="1"></span>
-                    </div>
-                </div>
-                <div class="row" style="margin-top:8px">
-                    <label><input type="checkbox" id="shuffle" checked> สุ่มลำดับ</label>
-                    <button id="start" class="primary">เริ่มรอบใหม่</button>
-                </div>
-            </div>
-            <div class="card-play">
-                <div id="empty" hidden></div>
-                <div id="play">
-                    <div id="meta"></div>
-                    <div id="hanzi" class="zh" lang="zh-CN"></div>
-                    <div id="result" hidden aria-live="polite"></div>
-                    <div id="form">
-                        <input id="ans" placeholder="พิมพ์พินอิน" autocomplete="off" autocapitalize="off"
-                                autocorrect="off" spellcheck="false" enterkeyhint="send">
-                        <div class="hint">กด Enter เพื่อส่ง และกดอีกครั้งเพื่อไปข้อถัดไป</div>
-                        <div class="row" style="margin-top:10px"><button type="button" class="primary"
-                                id="send">ส่งคำตอบ</button><button type="button" id="giveup">ไม่รู้ (ดูเฉลย)</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <section id="log" hidden>
-            <div class="card">
-                <div class="row">
-                    <select id="filter" aria-label="กรองผล">
-                        <option value="wrong">ล่าสุดตอบผิด</option>
-                        <option value="right">ล่าสุดตอบถูก</option>
-                        <option value="ever">เคยตอบผิด</option>
-                        <option value="done">ที่ตอบแล้วทั้งหมด</option>
-                    </select>
-                    <button id="review" class="primary">ทบทวนรายการนี้</button>
-                </div>
-                <div class="row" style="margin-top:8px"><button id="export">สำรองข้อมูล</button><button
-                        id="importBtn">กู้ข้อมูล</button><button id="reset">ล้างผลระดับนี้</button><input id="file"
-                        type="file" accept=".json" hidden></div>
-                <div id="msg" class="hint" aria-live="polite"></div>
-            </div>
-            <div class="card">
-                <div id="count" class="hint"></div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>คำ (กดดูทีละตัว)</th>
-                            <th>พินอิน / คำแปล</th>
-                            <th>ถูก</th>
-                            <th>ผิด</th>
-                        </tr>
-                    </thead>
-                    <tbody id="rows"></tbody>
-                </table>
-            </div>
-        </section>
+        <p id="homeMsg" class="hint" aria-live="polite"></p>
+        <div id="levelCards"></div>
     </div>
 
-    <div id="charModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="cmWord">
-        <div class="modal-card">
+    <div id="wordModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="vmWord">
+        <div class="modal-card v-modal-card">
+            <div class="v-modal-top">
+                <span style="width:36px"></span>
+                <div id="vmMeta" class="v-modal-meta"></div>
+                <button type="button" id="vmClose" aria-label="ปิด">✕</button>
+            </div>
+            <div id="vmWord" class="v-modal-zh zh" lang="zh-CN"></div>
+            <div id="vmPy" class="v-modal-py"></div>
+            <div id="vmTh" class="v-modal-th"></div>
+            <div id="vmEn" class="v-modal-en"></div>
+            <div id="vmPos" class="v-modal-en"></div>
+            <button type="button" id="vmStroke" class="v-stroke">✍ ดูลำดับการเขียน (แอนิเมชัน)</button>
+            <div id="vmCharBox" class="v-char-box" hidden>
+                <div class="v-char-title">กดที่ตัวอักษรเพื่อดูความหมายเดี่ยว</div>
+                <div id="vmCharTabs" class="chips"></div>
+                <div id="vmCharBody"></div>
+            </div>
+            <div class="v-modal-nav">
+                <button type="button" id="vmPrev">← คำก่อนหน้า</button>
+                <button type="button" id="vmNext">คำถัดไป →</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="strokeModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="swTitle">
+        <div class="modal-card sw-card">
             <div class="modal-head">
-                <div>
-                    <div id="cmWord" class="zh" lang="zh-CN"></div>
-                    <div id="cmWordInfo" class="hint" style="text-align:left"></div>
-                </div>
-                <button type="button" id="cmClose" aria-label="ปิด">✕</button>
+                <div id="swTitle" class="sw-title zh" lang="zh-CN"></div>
+                <button type="button" id="swClose" aria-label="ปิด">✕</button>
             </div>
-            <div id="cmTabs" class="chips"></div>
-            <div id="cmBody"></div>
-        </div>
-    </div>
-
-    <div id="reviewModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="rvTitle">
-        <div class="modal-card rv-card">
-            <div class="modal-head">
-                <div id="rvTitle" class="rv-title"></div>
-                <button type="button" id="rvClose" aria-label="ปิด">✕</button>
-            </div>
-            <div id="rvList"></div>
-            <div class="rv-actions">
-                <button type="button" id="rvStart" class="primary">เริ่มทบทวน</button>
-                <button type="button" id="rvCancel">ปิด</button>
+            <div id="swBox" class="sw-box"></div>
+            <div id="swMsg" class="hint"></div>
+            <div class="sw-actions">
+                <button type="button" id="swReplay" class="primary">▶ เล่นซ้ำทั้งคำ</button>
+                <select id="swSpeed" aria-label="ความเร็ว">
+                    <option value="0.6">ช้า</option>
+                    <option value="1" selected>ปกติ</option>
+                    <option value="2">เร็ว</option>
+                </select>
             </div>
         </div>
     </div>
 
-    <script>var HSK_DATA = {};</script>
+    <script>var HSK_DATA = {}; window.VOCAB_SCOPE = 'all';</script>
     <script src="data/chars.js"></script>
-    <script src="app.js"></script>
+    <script src="data/chars-extra.js"></script>
+    <script src="vocab.js"></script>
+    <script src="home.js"></script>
 </body>
 
 </html>

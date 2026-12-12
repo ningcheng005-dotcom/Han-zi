@@ -1,0 +1,719 @@
+/* หน้าหลัก + แฟลชการ์ด (ใช้สีธีมเดิมของแอป) */
+.sec-title {
+  font-size: 1.05rem;
+  margin: 18px 0 8px;
+  color: var(--ink);
+}
+
+.sec-title small {
+  font-weight: 400;
+  color: var(--mut);
+  font-size: .85rem;
+  margin-left: 6px;
+}
+
+.home .wrap {
+  max-width: 760px;
+}
+
+#levelCards {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lvbox {
+  margin: 0;
+}
+
+.lv-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+  gap: 8px;
+}
+
+.lv-name {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--red);
+}
+
+.lv-count {
+  color: var(--mut);
+}
+
+.lv-log {
+  font-size: .9rem;
+  white-space: nowrap;
+}
+
+.lvbox .stats {
+  margin-bottom: 12px;
+}
+
+.lv-boxes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.lv-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 76px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.lv-tile b {
+  font-size: 1.02rem;
+  line-height: 1.25;
+}
+
+.lv-tile small {
+  color: var(--mut);
+  font-size: .8rem;
+  line-height: 1.3;
+}
+
+.lv-tile-main {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+
+.lv-tile-main small {
+  color: rgba(255, 255, 255, .85);
+}
+
+.lv-tile.dim {
+  opacity: .55;
+}
+
+.lv-tile:active {
+  transform: scale(.98);
+}
+
+@media (min-width: 700px) {
+  .lv-boxes {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.home .v-controls {
+  margin-bottom: 10px;
+}
+
+/* แฟลชการ์ด */
+.fc-wrap {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.fc-card {
+  position: relative;
+  min-height: 300px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 22px 16px;
+  margin: 12px 0;
+  cursor: pointer;
+  user-select: none;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 6px 18px rgba(60, 40, 20, .1);
+}
+
+.fc-card:focus-visible {
+  outline: 3px solid var(--red);
+}
+
+.fc-idx {
+  position: absolute;
+  top: 10px;
+  left: 0;
+  right: 0;
+  color: var(--mut);
+  font-size: .85rem;
+}
+
+.fc-tag {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  font-size: .75rem;
+  padding: 1px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  color: var(--mut);
+}
+
+.fc-zh {
+  font-size: clamp(3rem, 18vw, 5.5rem);
+  line-height: 1.2;
+}
+
+.fc-zh.sm {
+  font-size: 2.2rem;
+}
+
+.fc-py {
+  font-size: 1.5rem;
+  color: var(--red);
+  margin-top: 6px;
+}
+
+.fc-th {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+.fc-en {
+  color: var(--mut);
+  margin-top: 4px;
+}
+
+.fc-pos {
+  color: var(--mut);
+  font-size: .9rem;
+  margin-top: 4px;
+}
+
+.fc-hint {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  color: var(--mut);
+  font-size: .8rem;
+}
+
+.fc-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.fc-rate {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.fc-rate button {
+  min-height: 52px;
+  font-weight: 700;
+}
+
+.fc-no {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.fc-yes {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #fff;
+}
+
+.allbar {
+  margin: 0;
+  padding: 16px;
+}
+
+.allbar-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 10px;
+}
+
+.allbar-num {
+  font-size: 1.1rem;
+  color: var(--mut);
+}
+
+.allbar-num strong {
+  font-size: 2.2rem;
+  color: var(--ink);
+}
+
+.allbar-lbl {
+  color: var(--mut);
+}
+
+.bar {
+  height: 16px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--line) 25%, var(--card));
+  overflow: hidden;
+}
+
+.bar i {
+  display: block;
+  height: 100%;
+  background: var(--ok);
+  border-radius: 99px;
+  transition: width .4s;
+}
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: block;
+  padding: 1.5rem 3.5rem 1.5rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  max-width: none;
+}
+
+.navbar .nav-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.navbar h1 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.nav-prog {
+  margin: 6px 0 8px;
+  font-size: .85rem;
+  color: var(--mut);
+}
+
+.nav-prog strong {
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+.nav-prog .bar {
+  height: 10px;
+  margin-top: 4px;
+}
+
+.navbar .v-search {
+  width: 100%;
+  height: 44px;
+}
+
+.fc-wrap {
+  width: 100%;
+  box-sizing: border-box;
+  padding-left: 12px;
+  padding-right: 12px;
+}
+
+.fc-wrap * {
+  box-sizing: border-box;
+}
+
+.fc-opts {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.fc-opts select {
+  width: 100%;
+  max-width: none;
+  min-width: 0;
+}
+
+.fc-opts2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.fc-opts2 label {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.fc-opts2 button {
+  flex: 1;
+  min-width: 0;
+}
+
+.fc-card {
+  min-height: min(300px, 40vh);
+}
+
+.fc-nav button,
+.fc-rate button {
+  min-width: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+  font-size: .95rem;
+}
+
+@media (min-width: 600px) {
+  .fc-opts {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* ป๊อปอัปผลค้นหา (หน้าหลัก) */
+.res-pop {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  max-width: 760px;
+  max-height: min(70vh, 560px);
+  display: flex;
+  flex-direction: column;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 0 0 16px 16px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .25);
+}
+
+.res-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.res-head button {
+  padding: 2px 10px;
+  min-height: 36px;
+}
+
+.res-body {
+  overflow-y: auto;
+  padding: 12px;
+}
+
+
+/* =====================================================================
+   โทนสีใหม่ (ธีมสว่าง): พื้นหลังไล่สีพีช→ชมพูอ่อน→ฟ้าอ่อน ตัวหนังสือกรมท่า
+   เน้นแดง/น้ำเงิน เหมือนสไตล์ภาพตัวอย่าง  (ธีมมืดไม่ถูกแตะ)
+   วางไว้ท้ายไฟล์ theme.css เพื่อให้ทับค่าเดิม
+   ===================================================================== */
+:root {
+  --bg: #fdeee6;       /* พื้นหลังพีชอ่อน */
+  --card: #fffaf7;     /* การ์ดขาวอมครีม */
+  --ink: #1b2a4a;      /* ตัวหนังสือหลัก: กรมท่าเข้ม */
+  --mut: #5b6b8a;     /* ตัวหนังสือรอง: เทาน้ำเงิน */
+  --red: #c62d2d;      /* แดงเน้น (ปุ่มหลัก พินอิน) */
+  --ok: #1f7a4a;
+  --okbg: #e3f3ea;
+  --nobg: #fbe3e1;
+  --line: #ecd3c9;     /* เส้นขอบพีชอ่อน */
+  --line-2: #51618a;   /* ข้อความ hint */
+  --navy: #1e3a8a;     /* น้ำเงินสำหรับหัวข้อ */
+  --pill: #e2e8fb;     /* พื้นป้ายเล็ก (pill) ฟ้าลาเวนเดอร์ */
+  --shadow: 0 1px 2px rgba(120, 70, 50, .06), 0 8px 22px rgba(120, 90, 110, .10);
+}
+
+/* พื้นหลังไล่สี (เฉพาะธีมสว่าง) */
+:root:not([data-theme="dark"]) body {
+  background: linear-gradient(180deg, #fdeee6 0%, #fbe4e2 38%, #e4ebf8 100%) fixed;
+  min-height: 100vh;
+}
+
+/* หัวข้อเป็นน้ำเงิน ส่วนตัวเลือกที่ใช้งานเป็นแดง */
+h1, .lv-name { color: var(--navy); }
+:root[data-theme="dark"] h1,
+:root[data-theme="dark"] .lv-name { color: var(--red); }
+
+/* การ์ดและช่องกรอกขอบนุ่ม */
+.card, .card-play, .lv-tile, .stats div, .v-item {
+  border-color: var(--line);
+}
+.stats div { border-color: transparent; }
+
+/* ป้ายเล็ก (pill) โทนฟ้า */
+.lv-count, .cm-badge, .v-item-lv, .fc-tag {
+  background: var(--pill);
+  color: var(--navy);
+  border-color: transparent;
+  border-radius: 99px;
+  padding: 1px 9px;
+}
+:root[data-theme="dark"] .lv-count,
+:root[data-theme="dark"] .cm-badge,
+:root[data-theme="dark"] .v-item-lv,
+:root[data-theme="dark"] .fc-tag {
+  background: transparent;
+  color: var(--mut);
+  border-color: var(--line);
+}
+
+/* ลิงก์/ปุ่มรอง ให้เป็นน้ำเงิน */
+.lv-log, .btnlink { color: var(--navy); }
+.btnlink { border-color: var(--line); }
+
+/* แถบสถานะรวม: ไล่สีเขียว→ฟ้า */
+:root:not([data-theme="dark"]) .bar { background: #f3dcd3; }
+:root:not([data-theme="dark"]) .bar i { background: linear-gradient(90deg, #2e8b57, #3b82c4); }
+
+/* แถบ navbar โปร่งแสงเห็นสีพื้นหลัง */
+:root:not([data-theme="dark"]) .navbar {
+  background: color-mix(in srgb, #fdeee6 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+/* ธีมมืด: ลิงก์ให้กลับเป็นสีแดงเดิม อ่านง่ายบนพื้นมืด */
+:root[data-theme="dark"] .lv-log,
+:root[data-theme="dark"] .btnlink { color: var(--red); }
+
+
+/* =====================================================================
+   ธีมมืดแบบสดใส: พื้นกรมท่า-ม่วงอมน้ำเงิน (ไม่ใช่ดำสนิท) การ์ดสว่างขึ้น
+   สีเน้นแดงปะการัง / ฟ้าสด / เขียวมิ้นต์  — วางท้ายไฟล์เพื่อทับค่าเดิม
+   ===================================================================== */
+:root[data-theme="dark"] {
+  --bg: #1b2545;
+  --card: #26325a;
+  --ink: #f4f1ff;
+  --mut: #aab6dd;
+  --red: #ff7b6e;
+  --ok: #5ee0a0;
+  --okbg: #1c4a3d;
+  --nobg: #55283a;
+  --line: #3f4e7e;
+  --line-2: #bcc7ea;
+  --navy: #9dbcff;
+  --pill: #34457a;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 8px 22px rgba(10, 14, 40, .35);
+}
+
+:root[data-theme="dark"] body {
+  background: linear-gradient(180deg, #1d2a52 0%, #2a2755 55%, #1d3558 100%) fixed;
+  min-height: 100vh;
+}
+
+:root[data-theme="dark"] .navbar,
+:root[data-theme="dark"] .header {
+  background: color-mix(in srgb, #1b2545 90%, transparent);
+}
+
+/* หัวข้อเป็นฟ้าสว่าง ป้ายเล็กเป็นม่วงน้ำเงิน */
+:root[data-theme="dark"] h1,
+:root[data-theme="dark"] .lv-name { color: var(--navy); }
+:root[data-theme="dark"] .lv-count,
+:root[data-theme="dark"] .cm-badge,
+:root[data-theme="dark"] .v-item-lv,
+:root[data-theme="dark"] .fc-tag {
+  background: var(--pill);
+  color: #dbe5ff;
+  border-color: transparent;
+}
+:root[data-theme="dark"] .lv-log,
+:root[data-theme="dark"] .btnlink { color: var(--navy); }
+
+/* ปุ่มหลักใช้แดงเข้มขึ้นเล็กน้อยให้ตัวขาวอ่านชัด */
+:root[data-theme="dark"] button.primary,
+:root[data-theme="dark"] nav button.on,
+:root[data-theme="dark"] .chips button.on,
+:root[data-theme="dark"] .lv-tile-main {
+  background: #e24c5a;
+  border-color: #e24c5a;
+  color: #fff;
+}
+:root[data-theme="dark"] .fc-yes { background: #1f9d68; border-color: #1f9d68; }
+
+/* แถบสถานะไล่สีมิ้นต์→ฟ้า */
+:root[data-theme="dark"] .bar { background: #38487c; }
+:root[data-theme="dark"] .bar i { background: linear-gradient(90deg, #4fdc9a, #5aa8ff); }
+
+
+/* =====================================================================
+   ลูกเล่น (hover / แตะ / ตอนเปิดหน้า) ทั้งแอป — ใช้ได้ทั้งคอมและมือถือ
+   - เมาส์ (คอม): :hover ครอบด้วย @media (hover:hover) ไม่ให้ค้างบนมือถือ
+   - แตะ (มือถือ): :active ย่อปุ่มนิดๆ ให้รู้สึกว่ากดโดน
+   - คนที่ตั้ง "ลดการเคลื่อนไหว" ในเครื่อง จะไม่เห็นแอนิเมชัน (ท้ายบล็อก)
+   ===================================================================== */
+
+/* ---- คีย์เฟรม ---- */
+@keyframes fx-up   { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes fx-pop  { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+@keyframes fx-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fx-drop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+@keyframes fx-shine { from { left: -70%; } to { left: 130%; } }
+@keyframes fx-stripes { from { background-position: 0 0; } to { background-position: 28px 0; } }
+
+/* ---- เปิดหน้าแล้วการ์ดค่อยๆ เด้งขึ้นมาทีละใบ ---- */
+.lvbox { animation: fx-up .45s ease both; }
+.lvbox:nth-child(2) { animation-delay: .05s; }
+.lvbox:nth-child(3) { animation-delay: .10s; }
+.lvbox:nth-child(4) { animation-delay: .15s; }
+.lvbox:nth-child(5) { animation-delay: .20s; }
+.lvbox:nth-child(6) { animation-delay: .25s; }
+.lvbox:nth-child(7) { animation-delay: .30s; }
+.wrap > .card, .wrap > .stats, .wrap > .chips { animation: fx-up .4s ease both; }
+.v-item { animation: fx-pop .25s ease both; }
+
+/* ---- หน้าต่างป๊อปอัป: พื้นหลังจางเข้า การ์ดเด้งเข้า / ผลค้นหาไหลลงมา ---- */
+.modal { animation: fx-fade .18s ease both; }
+.modal-card { animation: fx-pop .22s ease both; }
+.res-pop { animation: fx-drop .18s ease both; }
+
+/* ---- ผลเฉลยและการ์ดแฟลช: เปลี่ยนทีไรเด้งนิดหนึ่ง ---- */
+#result.ok, #result.no { animation: fx-pop .28s ease both; }
+.fc-card > * { animation: fx-pop .25s ease both; }
+
+/* ---- แถบสถานะ: มีลายเฉียงไหลเบาๆ ---- */
+.bar i {
+  background-image: linear-gradient(135deg, rgba(255,255,255,.28) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.28) 50%, rgba(255,255,255,.28) 75%, transparent 75%);
+  background-size: 28px 28px;
+  animation: fx-stripes 1.2s linear infinite;
+}
+
+/* ---- การเปลี่ยนแบบนุ่ม ---- */
+button, select, input, .card, .lv-tile, .v-item, .stats div, .btnlink, .cm-rel-item, .fc-card, .sw-cell, tbody tr {
+  transition: transform .18s ease, box-shadow .2s ease, border-color .15s, background-color .15s, color .15s;
+}
+
+/* ---- ปุ่มหลักและกล่องฝึกพิมพ์: แสงวิ่งผ่าน ---- */
+button.primary, .lv-tile-main { position: relative; overflow: hidden; }
+button.primary::after, .lv-tile-main::after {
+  content: "";
+  position: absolute;
+  top: 0; bottom: 0; left: -70%;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .45), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+
+/* ---- ลิงก์ ผลของฉัน ›: เส้นใต้ขยายออก ---- */
+.lv-log, .btnlink {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 0% 2px;
+}
+
+/* ---- ตอนแตะ/กด (ทุกอุปกรณ์ รวมมือถือ) ---- */
+button:active, .lv-tile:active, .btnlink:active, .cm-rel-item:active { transform: scale(.95); }
+.v-item:active { transform: scale(.92); }
+.fc-card:active { transform: scale(.98); }
+tbody tr:active { background: color-mix(in srgb, var(--red) 12%, transparent); }
+.lv-tile:active, .v-item:active { box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 25%, transparent); }
+
+/* ---- เมาส์ชี้ (เฉพาะอุปกรณ์ที่มีเมาส์) ---- */
+@media (hover: hover) {
+  /* การ์ดระดับ: ลอยขึ้น + เรืองแสงขอบ */
+  .lvbox:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 32px color-mix(in srgb, var(--red) 18%, transparent), var(--shadow);
+  }
+  /* กล่องฝึกพิมพ์/คำศัพท์/ทบทวน/แฟลชการ์ด */
+  .lv-tile:hover {
+    transform: translateY(-3px) scale(1.02);
+    border-color: var(--red);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--red) 25%, transparent);
+  }
+  .lv-tile.dim:hover { opacity: .8; }
+  /* ปุ่มทั่วไป */
+  button:not(:disabled):hover, .btnlink:hover { transform: translateY(-2px); border-color: var(--red); }
+  button.primary:not(:disabled):hover { box-shadow: 0 6px 16px color-mix(in srgb, var(--red) 45%, transparent); }
+  .chips button:not(.on):hover { background: color-mix(in srgb, var(--red) 10%, var(--card)); }
+  /* แสงวิ่งผ่าน */
+  button.primary:hover::after, .lv-tile-main:hover::after { animation: fx-shine .7s ease; }
+  /* ลิงก์: เส้นใต้ขยาย */
+  .lv-log:hover, .btnlink:hover { background-size: 100% 2px; }
+  /* การ์ดตัวจีนในตารางคำศัพท์ */
+  .v-item:hover {
+    transform: translateY(-3px) scale(1.07);
+    border-color: var(--red);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--red) 28%, transparent);
+  }
+  /* กล่องสถิติ */
+  .stats div:hover { transform: translateY(-2px); }
+  /* รายการคำที่เกี่ยวข้องเลื่อนไปทางขวา */
+  .cm-rel-item:hover { transform: translateX(5px); }
+  /* แถวในตารางผลของฉัน */
+  tbody tr:hover { background: color-mix(in srgb, var(--red) 9%, transparent); }
+  tbody tr:hover td.zh { transform: scale(1.08); transform-origin: left center; }
+  td.zh { transition: transform .18s ease; }
+  /* การ์ดแฟลช: ยกขึ้นและเอียงนิดๆ */
+  .fc-card:hover { transform: translateY(-4px) rotate(-.6deg); box-shadow: 0 16px 34px rgba(60, 40, 20, .18); }
+  /* ช่องวาดลำดับการเขียน */
+  .sw-cell:hover { transform: scale(1.05); border-color: var(--red); }
+  /* ปุ่มสลับธีม หมุน */
+  #theme:hover { transform: rotate(20deg) scale(1.1); }
+  /* ตัวอักษรในป๊อปอัป */
+  .zh-char:hover { transform: translateY(-2px) scale(1.1); }
+}
+
+/* ---- ธีมมืด: เรืองแสงสีฟ้าอมชมพูให้ดูมีชีวิต ---- */
+@media (hover: hover) {
+  :root[data-theme="dark"] .lvbox:hover {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--navy) 55%, transparent), 0 14px 34px rgba(90, 150, 255, .25);
+  }
+  :root[data-theme="dark"] .fc-card:hover { box-shadow: 0 0 0 1px var(--navy), 0 16px 36px rgba(90, 150, 255, .28); }
+  :root[data-theme="dark"] .v-item:hover { box-shadow: 0 0 18px rgba(255, 123, 110, .45); }
+}
+
+/* ---- คนที่ตั้ง "ลดการเคลื่อนไหว" ในเครื่อง: ปิดแอนิเมชันทั้งหมด ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+
+/* =====================================================================
+   ผลค้นหาแบบลอย: ฉากหลังเป็นกระจกฝ้า กดของข้างหลังไม่ได้ ป๊อปอัปเป็นกระจกลอยเด่น
+   ===================================================================== */
+/* ฉากหลังฝ้า: เบลอ + ย้อมสีเล็กน้อย บังทั้งหน้า (อยู่ใต้ navbar เพื่อให้ยังพิมพ์ค้นหาได้) */
+.res-back {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  background: rgba(60, 70, 120, .25);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+  animation: fx-fade .2s ease both;
+}
+:root[data-theme="dark"] .res-back { background: rgba(6, 10, 30, .45); }
+
+/* ตอนเปิดผลค้นหา: ล็อกไม่ให้หน้าข้างหลังเลื่อน */
+body:has(#resPop:not([hidden])) { overflow: hidden; }
+
+/* navbar มี backdrop-filter ของตัวเอง ซึ่งจะทำให้กระจกของป๊อปอัปข้างในไม่เบลอ จึงปิดชั่วคราวตอนเปิดผลค้นหา */
+.navbar:has(#resPop:not([hidden])) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--bg);
+}
+
+/* ป๊อปอัปเป็นกระจกฝ้าลอยห่างจาก navbar */
+.res-pop {
+  top: calc(100% + 12px);
+  width: calc(100% - 2rem);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--card) 72%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, .55);
+  box-shadow: 0 24px 60px rgba(30, 30, 80, .35), 0 2px 0 rgba(255, 255, 255, .5) inset;
+}
+:root[data-theme="dark"] .res-pop {
+  border-color: rgba(255, 255, 255, .16);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 255, 255, .12) inset;
+}
+.res-head { border-bottom-color: rgba(128, 128, 160, .25); }

@@ -8,21 +8,23 @@
     --okbg: #e5f4ea;
     --nobg: #fbe8e6;
     --line: #503e2c;
-    --line-2:#2a2623;
+    --line-2: #2a2623;
 }
+
 :root[data-theme="dark"] {
-        --bg: #16130f;
-        --card:#221e19;
-        --ink: #eee8df;
-        --mut: #a39a8f;
-        --red: #c0392b;
-        --ok: #4ec47c;
-        --okbg: #17301f;
-        --nobg: #3a1c1a;
-        --line: #4a4238;
-        --line-2:#bbb7b4;
-        color-scheme: dark;
-    }
+    --bg: #16130f;
+    --card: #221e19;
+    --ink: #eee8df;
+    --mut: #a39a8f;
+    --red: #c0392b;
+    --ok: #4ec47c;
+    --okbg: #17301f;
+    --nobg: #3a1c1a;
+    --line: #4a4238;
+    --line-2: #bbb7b4;
+    color-scheme: dark;
+}
+
 * {
     box-sizing: border-box
 }
@@ -34,22 +36,27 @@ body {
     font-family: system-ui, "Sarabun", "Leelawadee UI", sans-serif;
     line-height: 1.5
 }
+
 body:has(.modal:not([hidden])) {
     overflow: hidden;
 }
-html{
+
+html {
     scrollbar-gutter: stable;
 
 }
+
 a {
     color: var(--red);
     text-decoration: none
 }
+
 .hbtns {
     display: flex;
     gap: 1.5rem;
     align-items: center;
 }
+
 .wrap {
     max-width: 1000px;
     margin: auto;
@@ -66,6 +73,7 @@ a {
     margin: 2rem auto 0;
     padding: 0 1rem;
 }
+
 h1 {
     margin: 0;
     font-size: clamp(1.4rem, 4vw, 2rem);
@@ -183,14 +191,17 @@ nav button.on {
     border-radius: 12px;
     padding: 14px;
     margin-top: 12px;
-    height: 10rem;      /* ความสูงคงที่ */
-    overflow-y: auto;   /* ถ้าเฉลยยาว ให้เลื่อนดูในกล่อง */
+    height: 10rem;
+    /* ความสูงคงที่ */
+    overflow-y: auto;
+    /* ถ้าเฉลยยาว ให้เลื่อนดูในกล่อง */
     text-align: center;
 }
 
 #result[hidden] {
     display: block !important;
-    visibility: hidden; /* มองไม่เห็น แต่ยังกินพื้นที่ */
+    visibility: hidden;
+    /* มองไม่เห็น แต่ยังกินพื้นที่ */
 }
 
 #result.ok {
@@ -452,6 +463,7 @@ td.zh.clickable {
     font-size: .85rem;
     margin-right: 6px;
 }
+
 /* ป๊อปอัปหน้าผลของฉัน: ขนาดเท่ากันทุกคำ + เลื่อนเฉพาะรายการคำศัพท์ */
 #charModal .modal-card {
     max-width: 600px;
@@ -505,6 +517,7 @@ td.zh.clickable {
     overflow-y: auto;
     padding-right: 6px;
 }
+
 /* ---------- พื้นฐานสำหรับมือถือ / iPhone ---------- */
 html {
     -webkit-text-size-adjust: 100%;
@@ -520,7 +533,8 @@ body {
 button,
 select,
 input {
-    font-size: max(16px, 1em); /* ต่ำกว่า 16px iPhone จะซูมเองตอนกดช่องพิมพ์ */
+    font-size: max(16px, 1em);
+    /* ต่ำกว่า 16px iPhone จะซูมเองตอนกดช่องพิมพ์ */
     touch-action: manipulation;
 }
 
@@ -570,8 +584,8 @@ td,
         gap: .6rem;
     }
 
-    .row > select,
-    .row > button {
+    .row>select,
+    .row>button {
         flex: 1 1 auto;
     }
 
@@ -633,13 +647,14 @@ td,
         overflow: visible;
     }
 }
+
 /* ---------- แถวเลือกชุดคำ + ช่วงข้อ ให้อยู่บรรทัดเดียว ---------- */
 .row.pick {
     flex-wrap: nowrap;
     gap: .5rem;
 }
 
-.pick > select {
+.pick>select {
     flex: 1 1 0;
     min-width: 0;
     max-width: 260px;
@@ -663,7 +678,7 @@ td,
 }
 
 @media (max-width: 600px) {
-    .pick > select {
+    .pick>select {
         max-width: none;
         padding: 6px;
     }
@@ -675,13 +690,371 @@ td,
 }
 
 /* ---------- หน้าต่างรายการคำที่จะทบทวน ---------- */
-.rv-card { display: flex; flex-direction: column; height: min(680px, 90vh); height: min(680px, 90dvh); overflow: hidden; padding: 16px 20px; }
-.rv-title { font-size: 1.2rem; font-weight: 700; color: var(--red); }
-#rvList { flex: 1; min-height: 0; overflow-y: auto; }
-.rv-item { display: flex; gap: 12px; align-items: baseline; padding: 8px 4px; border-bottom: 1px solid var(--line); }
-.rv-zh { font-size: 1.5rem; color: var(--red); min-width: 4.5rem; flex-shrink: 0; }
-.rv-desc { flex: 1; min-width: 0; font-size: .95rem; overflow-wrap: anywhere; }
-.rv-py { color: var(--mut); font-size: .85rem; }
-.rv-n { font-size: .8rem; color: var(--mut); white-space: nowrap; }
-.rv-actions { display: flex; gap: 10px; padding-top: 12px; flex-shrink: 0; }
-.rv-actions button { flex: 1; }
+.rv-card {
+    display: flex;
+    flex-direction: column;
+    height: min(680px, 90vh);
+    height: min(680px, 90dvh);
+    overflow: hidden;
+    padding: 16px 20px;
+}
+
+.rv-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--red);
+}
+
+#rvList {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.rv-item {
+    display: flex;
+    gap: 12px;
+    align-items: baseline;
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--line);
+}
+
+.rv-zh {
+    font-size: 1.5rem;
+    color: var(--red);
+    min-width: 4.5rem;
+    flex-shrink: 0;
+}
+
+.rv-desc {
+    flex: 1;
+    min-width: 0;
+    font-size: .95rem;
+    overflow-wrap: anywhere;
+}
+
+.rv-py {
+    color: var(--mut);
+    font-size: .85rem;
+}
+
+.rv-n {
+    font-size: .8rem;
+    color: var(--mut);
+    white-space: nowrap;
+}
+
+.rv-actions {
+    display: flex;
+    gap: 10px;
+    padding-top: 12px;
+    flex-shrink: 0;
+}
+
+.rv-actions button {
+    flex: 1;
+}
+
+
+/* ================= ปรับ UX/UI ให้ใช้ง่ายและทันสมัย ================= */
+:root {
+    --shadow: 0 1px 2px rgba(60, 40, 20, .06), 0 6px 18px rgba(60, 40, 20, .07);
+    --r: 16px;
+}
+
+:root[data-theme="dark"] {
+    --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 6px 18px rgba(0, 0, 0, .35);
+}
+
+body {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button,
+select,
+input {
+    transition: border-color .15s, background .15s, box-shadow .15s, transform .05s;
+}
+
+button:active {
+    transform: scale(.98);
+}
+
+:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--red) 45%, transparent);
+    outline-offset: 2px;
+}
+
+input:focus,
+select:focus {
+    border-color: var(--red);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 18%, transparent);
+    outline: none;
+}
+
+button,
+select {
+    min-height: 44px;
+}
+
+input[type="checkbox"] {
+    min-height: 0;
+    width: 20px;
+    height: 20px;
+    accent-color: var(--red);
+    vertical-align: middle;
+    margin-right: 6px;
+}
+
+/* แถบหัวติดบน */
+.header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    margin: 0 auto;
+    max-width: none;
+    padding: .6rem max(1rem, calc((100% - 1000px) / 2 + 1rem));
+    padding-top: max(.6rem, env(safe-area-inset-top));
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 25%, transparent);
+    flex-wrap: nowrap;
+}
+
+h1 {
+    font-size: clamp(1.2rem, 5vw, 1.6rem);
+    white-space: nowrap;
+}
+
+.hbtns {
+    gap: .5rem;
+}
+
+.btnlink {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    font-size: .9rem;
+    white-space: nowrap;
+}
+
+.btnlink:hover {
+    border-color: var(--red);
+}
+
+#theme {
+    width: 40px;
+    min-height: 40px;
+    padding: 0;
+    border-radius: 999px;
+}
+
+.wrap {
+    padding-top: 1rem;
+}
+
+/* ปุ่มระดับ: 4 คอลัมน์ มีจำนวนคำเป็นตัวเล็ก */
+.chips,
+#levels {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.chips button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 6px 2px;
+    min-height: 52px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: .95rem;
+    line-height: 1.2;
+}
+
+.chips button small {
+    font-weight: 400;
+    font-size: .7rem;
+    color: var(--mut);
+}
+
+.chips button.on small {
+    color: rgba(255, 255, 255, .85);
+}
+
+@media (min-width: 700px) {
+
+    .chips,
+    #levels {
+        grid-template-columns: repeat(7, 1fr);
+    }
+}
+
+/* แท็บ ฝึกตอบ / ผลของฉัน แบบ segmented */
+nav {
+    background: color-mix(in srgb, var(--line) 12%, var(--card));
+    border-radius: 14px;
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 14px;
+}
+
+nav button {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    border-radius: 10px;
+    font-weight: 700;
+    color: var(--mut);
+}
+
+nav button.on {
+    background: var(--red);
+    color: #fff;
+    box-shadow: var(--shadow);
+}
+
+/* สถิติเป็นแถวเดียว กะทัดรัด */
+.stats,
+.stats {
+    grid-template-columns: repeat(4, 1fr) !important;
+    gap: 6px;
+    margin-bottom: 14px;
+}
+
+.stats div {
+    border-radius: 12px;
+    padding: 8px 2px;
+    font-size: .68rem;
+    line-height: 1.25;
+    color: var(--mut);
+    box-shadow: var(--shadow);
+    border-color: transparent;
+}
+
+.stats strong {
+    font-size: 1.25rem;
+    color: var(--ink);
+}
+
+/* การ์ด */
+.card,
+.card-play {
+    border-color: transparent;
+    border-radius: var(--r);
+    box-shadow: var(--shadow);
+}
+
+/* ตัวเลือกชุดคำ: เรียงเป็นบรรทัด ไม่ล้นจอ */
+.row.pick {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.pick>select {
+    flex: 1 1 100%;
+    max-width: none;
+}
+
+.pick .range {
+    flex: 1 1 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: flex-start;
+}
+
+.pick .range input {
+    flex: 1;
+    width: 0;
+    min-width: 0;
+    max-width: 140px;
+}
+
+.card>.row:last-child {
+    margin-top: 10px !important;
+    flex-wrap: nowrap;
+}
+
+.card>.row:last-child label {
+    flex: 0 0 auto;
+}
+
+.card>.row:last-child button {
+    flex: 1;
+    min-height: 48px;
+    font-weight: 700;
+}
+
+/* การ์ดคำ */
+#meta {
+    font-size: .85rem;
+}
+
+#hanzi {
+    margin: 1.25rem 0 1rem;
+}
+
+#ans {
+    font-size: 1.6rem;
+    height: 56px;
+    border-width: 2px;
+    border-radius: 14px;
+}
+
+.hint {
+    font-size: .85rem;
+    color: var(--mut);
+}
+
+#send,
+#giveup {
+    min-height: 48px;
+    font-weight: 700;
+}
+
+#result {
+    height: auto;
+    min-height: 5.5rem;
+    max-height: 14rem;
+}
+
+button.primary {
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--red) 35%, transparent);
+}
+
+@media (max-width: 600px) {
+    .stats {
+        grid-template-columns: repeat(4, 1fr) !important;
+    }
+
+    #levels {
+        grid-template-columns: repeat(4, 1fr);
+    }
+
+    #ans {
+        font-size: 1.5rem;
+    }
+}
+
+.pick>select {
+    width: 100%;
+    max-width: none !important;
+}
+
+.card>.row:first-child {
+    display: block;
+}
+
+.row.pick {
+    width: 100%;
+}

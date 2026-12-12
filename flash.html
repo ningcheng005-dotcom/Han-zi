@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>แฟลชการ์ด · HSK 3.0</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="theme.css">
+</head>
+
+<body>
+    <div class="header">
+        <h1>แฟลชการ์ด</h1>
+        <div class="hbtns">
+            <a class="btnlink" href="index.html">← หน้าหลัก</a>
+            <button type="button" id="theme">🌙</button>
+        </div>
+    </div>
+    <div class="wrap fc-wrap">
+        <div class="chips" id="levels"></div>
+        <div class="stats">
+            <div><strong id="fNew">0</strong>ยังไม่เคยดู</div>
+            <div><strong id="fLearn" style="color:var(--red)">0</strong>ยังไม่จำ</div>
+            <div><strong id="fKnow" style="color:var(--ok)">0</strong>จำได้แล้ว</div>
+            <div><strong id="fPct">–</strong>จำได้</div>
+        </div>
+        <div class="card">
+            <div class="fc-opts">
+                <select id="deck" aria-label="ชุดการ์ด">
+                    <option value="todo">ที่ยังไม่จำ (ใหม่ + ยังไม่จำ)</option>
+                    <option value="new">ยังไม่เคยดู</option>
+                    <option value="learn">ยังไม่จำ</option>
+                    <option value="know">จำได้แล้ว</option>
+                    <option value="all">ทุกคำ</option>
+                </select>
+                <select id="side" aria-label="ด้านหน้า">
+                    <option value="zh">ด้านหน้า: ตัวจีน</option>
+                    <option value="th">ด้านหน้า: คำแปลไทย</option>
+                </select>
+            </div>
+            <div class="fc-opts2">
+                <label><input type="checkbox" id="shuf" checked> สุ่มลำดับ</label>
+                <button type="button" id="restart" class="primary">เริ่มชุดใหม่</button>
+            </div>
+        </div>
+
+        <div id="fc" class="fc-card" tabindex="0" role="button" aria-label="แตะเพื่อพลิกการ์ด"></div>
+        <div class="fc-nav">
+            <button type="button" id="prev">← ก่อนหน้า</button>
+            <button type="button" id="flip">🔄 พลิก</button>
+            <button type="button" id="next">ถัดไป →</button>
+        </div>
+        <div class="fc-rate">
+            <button type="button" id="no" class="fc-no">ยังไม่จำ (1)</button>
+            <button type="button" id="yes" class="fc-yes">จำได้แล้ว (2)</button>
+        </div>
+        <p class="hint">แตะการ์ด / Space เพื่อพลิก · ลูกศรซ้ายขวาเปลี่ยนการ์ด · 1 = ยังไม่จำ, 2 = จำได้แล้ว</p>
+    </div>
+    <script>var HSK_DATA = {};</script>
+    <script src="flash.js"></script>
+</body>
+
+</html>

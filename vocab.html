@@ -4,30 +4,26 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>คลังคำศัพท์ HSK 3.0</title>
+    <title>คลังคำศัพท์ · 汉字印</title>
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="vocab.css">
+    <link rel="stylesheet" href="theme.css">
 </head>
 
 <body>
     <div class="header">
         <h1>คลังคำศัพท์</h1>
         <div class="hbtns">
-            <a class="btnlink" href="index.html">← ฝึกจำตัวจีน</a>
+            <a class="btnlink" href="index.html">← หน้าหลัก</a>
             <button type="button" id="theme">🌙</button>
         </div>
     </div>
-
     <div class="wrap">
         <div class="chips" id="levels"></div>
 
         <div class="card v-controls">
-            <input id="q" class="v-search" type="search" placeholder="ค้นหาทั้งคลัง: ตัวจีน / พินอิน / คำแปล" autocomplete="off">
+            <input id="q" class="v-search" type="search" placeholder="ค้นหาในระดับนี้: ตัวจีน / พินอิน / คำแปล" autocomplete="off">
             <div class="v-opts">
-                <div class="v-checks">
-                    <label><input type="checkbox" id="showPy"> แสดงพินอิน</label>
-                    <label><input type="checkbox" id="showTh"> แสดงคำแปล</label>
-                </div>
                 <span id="vCount" class="pos"></span>
             </div>
         </div>
@@ -85,6 +81,7 @@
 
     <script>var HSK_DATA = {};</script>
     <script src="data/chars.js"></script>
+    <script src="data/chars-extra.js"></script>
     <script src="vocab.js"></script>
 </body>
 
