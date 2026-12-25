@@ -8,17 +8,19 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="vocab.css">
     <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="nav.css">
+    <link rel="stylesheet" href="ux.css">
 </head>
 
 <body>
-    <div class="header">
-        <h1>ฝึกจำตัวจีน</h1>
-        <div class="hbtns">
-            <a class="btnlink" href="index.html">← หน้าหลัก</a>
-            <button type="button" id="theme">🌙</button>
-        </div>
-    </div>
+    <script src="nav.js"></script>
     <div class="wrap">
+        <!-- แถบบอกหมวด (โผล่เฉพาะโหมดหมวดหมู่ ?cat=...) -->
+        <div id="catBar" class="cat-bar" hidden>
+            <div><strong id="catName"></strong><small id="catN"></small></div>
+            <a class="btnlink" href="cats.html">☰ เปลี่ยนหมวด</a>
+            <a class="btnlink" id="catFlash" href="flash.html">🃏 Flashcard หมวดนี้</a>
+        </div>
         <div class="chips" id="levels"></div>
         <nav><button id="tabQuiz" class="on">ฝึกตอบ</button><button id="tabLog">ผลของฉัน</button></nav>
         <div class="stats">
@@ -32,26 +34,34 @@
 
         <section id="quiz">
             <div class="card">
-                <div class="row">
-                    <div class="row pick">
-                        <select id="mode" aria-label="ชุดคำ">
+                <!-- ตัวเลือกทั้งหมดอยู่แถวเดียว (จอแคบจะตัดบรรทัดเอง) -->
+                <div class="q-ctl">
+                    <select id="mode" aria-label="ชุดคำ">
                         <option value="all">ทุกคำ</option>
                         <option value="new">คำที่ยังไม่เคยตอบ</option>
                         <option value="wrong">ทบทวนคำที่ตอบผิด</option>
                         <option value="right">ทบทวนคำที่ตอบถูก</option>
+                        <option value="fav">คำที่ติดดาว</option>
+                        <option value="cover">ฝึกให้ครบ (ไม่ซ้ำ)</option>
                     </select>
                     <span class="range">ข้อ <input id="from" type="number" inputmode="numeric" min="1" value="1"> ถึง <input id="to"
                             type="number" inputmode="numeric" min="1" value="1"></span>
-                    </div>
-                </div>
-                <div class="row" style="margin-top:8px">
-                    <label><input type="checkbox" id="shuffle" checked> สุ่มลำดับ</label>
+                    <label class="q-chk"><input type="checkbox" id="shuffle" checked> สุ่มลำดับ</label>
+                    <label class="q-lim">ฝึกครั้งละ <input id="lim" type="number" inputmode="numeric" min="1" placeholder="ทั้งหมด"> คำ</label>
+                    <button type="button" id="pickBtn">เลือกคำเอง</button>
+                    <button type="button" id="pickClr" hidden>ล้างที่เลือก</button>
                     <button id="start" class="primary">เริ่มรอบใหม่</button>
+                </div>
+                <!-- โหมดฝึกให้ครบ: บอกจำนวนคำไม่ซ้ำ / ฝึกแล้ว / เหลือ -->
+                <div id="coverInfo" class="cover-info" hidden>
+                    <span id="coverTxt"></span>
+                    <button type="button" id="coverReset">เริ่มรอบครบใหม่</button>
                 </div>
             </div>
             <div class="card-play">
                 <div id="empty" hidden></div>
                 <div id="play">
+                    <div id="qStarSlot" class="q-star"></div>
                     <div id="meta"></div>
                     <div id="hanzi" class="zh" lang="zh-CN"></div>
                     <div id="result" hidden aria-live="polite"></div>
@@ -75,6 +85,7 @@
                         <option value="right">ล่าสุดตอบถูก</option>
                         <option value="ever">เคยตอบผิด</option>
                         <option value="done">ที่ตอบแล้วทั้งหมด</option>
+                        <option value="fav">ติดดาว</option>
                     </select>
                     <button id="review" class="primary">ทบทวนรายการนี้</button>
                 </div>
@@ -85,13 +96,22 @@
             </div>
             <div class="card">
                 <div id="count" class="hint"></div>
+                <!-- แถบเลือกคำ: โผล่เมื่อติ๊กคำในตารางอย่างน้อย 1 คำ -->
+                <div id="selBar" class="sel-bar" hidden>
+                    <span id="selN"></span>
+                    <button type="button" id="selType" class="primary">ฝึกพิมพ์</button>
+                    <button type="button" id="selFlash">Flashcard</button>
+                    <button type="button" id="selClr">ล้าง</button>
+                </div>
                 <table>
                     <thead>
                         <tr>
+                            <th class="sel-th"><input type="checkbox" id="selAll" aria-label="เลือกทั้งหมด"></th>
                             <th>คำ (กดดูทีละตัว)</th>
                             <th>พินอิน / คำแปล</th>
                             <th>ถูก</th>
                             <th>ผิด</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody id="rows"></tbody>
@@ -108,7 +128,11 @@
                     <div id="cmWordInfo" class="hint" style="text-align:left"></div>
                     <button type="button" id="cmStroke" class="v-stroke v-stroke-sm">✍ ดูลำดับการเขียน</button>
                 </div>
-                <button type="button" id="cmClose" aria-label="ปิด">✕</button>
+                <div style="display:flex;gap:6px;align-items:center">
+                    <span id="cmInfoSlot"></span>
+                    <span id="cmStarSlot"></span>
+                    <button type="button" id="cmClose" aria-label="ปิด">✕</button>
+                </div>
             </div>
             <div id="cmTabs" class="chips"></div>
             <div id="cmBody"></div>
@@ -151,7 +175,14 @@
     <script>var HSK_DATA = {};</script>
     <script src="data/chars.js"></script>
     <script src="data/chars-extra.js"></script>
+    <script src="data/tags.js"></script>
+    <script src="uniq.js"></script>
+    <script src="fav.js"></script>
+    <script src="info.js"></script>
+    <script src="pick.js"></script>
+    <script src="ex.js"></script>
     <script src="app.js"></script>
+    <script src="ux.js"></script>
 </body>
 
 </html>

@@ -17,6 +17,14 @@ const $ = id => document.getElementById(id);   // ตัวย่อ: หา ele
    queue = คำที่จะถามในรอบนี้ / pos = ข้อที่ถึง / cur = คำปัจจุบัน / answered = ตอบข้อนี้แล้วหรือยัง
    score = [ถูก, ผิด] ของรอบนี้ / custom = รายการคำที่กำหนดเอง (เช่นตอนกดทบทวน)
    missed = คำที่ตอบผิดในรอบนี้ / armed = ตัวนับเวลาของปุ่มล้างผล (ต้องกดสองครั้ง) */
+let lastRun = null;   // ชุดคำของรอบล่าสุด (ไว้ให้กด "ฝึกชุดนี้ซ้ำ" ตอนจบรอบ)
+/* ---------- โหมดหมวดหมู่ (?cat=food): ฝึกคำจากทุกระดับ HSK ในหมวดเดียวกัน ----------
+   คำแต่ละคำมี w.lv (ระดับของมัน) ผลการฝึกยังเก็บแยกตามระดับเหมือนเดิม จึงไม่ปนกัน */
+let CATMODE = null, ALLW = [];                                    // CATMODE = รหัสหมวด / ALLW = คำทุกระดับ (ไว้ตรวจคำพ้องรูป)
+const pg = w => (all[w.lv || LV] || {})[w.id];                    // อ่านผลของคำ (ไม่สร้างใหม่)
+const pcreate = w => { const o = all[w.lv || LV] || (all[w.lv || LV] = {}); return o[w.id] || (o[w.id] = { c: 0, w: 0, ok: false, t: 0 }) };   // อ่าน/สร้างผลของคำ
+let selIds = new Set();   // id ของคำที่ติ๊กในตาราง "ผลของฉัน"
+let pickIds = null;   // Set ของ id ที่ผู้ใช้เลือกเอง (null = ไม่ได้เลือก)
 let all = {}, LV = '4', WORDS = [], P = {}, queue = [], pos = 0, cur = null, answered = false, score = [0, 0], custom = null, customWrong = false, rangeMax = 0, repeat = false, again = false, missed = new Set(), armed = 0;
 
 const isHanzi = ch => ch >= '一' && ch <= '鿿';   // เช็กว่าเป็นตัวอักษรจีนไหม
@@ -79,13 +87,37 @@ function setLevel(lv, cb) {
   loadLevel(lv, () => {
     LV = lv; try { localStorage.setItem(LASTKEY, lv) } catch (e) { }
     // en = คำแปลที่แสดง (ใช้ไทยก่อน ถ้าไม่มีใช้อังกฤษ), eng = อังกฤษดั้งเดิม
-    WORDS = HSK_DATA[lv].map(r => ({ id: r[0], zh: r[1], py: r[2], pos: r[3], en: r[5] || r[4] }));
+    WORDS = HSK_DATA[lv].map(r => ({ id: r[0], lv, zh: r[1], py: r[2], pos: r[3], en: r[5] || r[4] }));
     P = all[lv];
     document.querySelectorAll('#levels button').forEach(b => b.classList.toggle('on', b.dataset.lv === lv));
-    setRange(true);
+    pickIds = null; selIds = new Set(); updPick(); setRange(true);
     stats(); if (!$('log').hidden) table(); start();
     if (cb) cb();
   });
+}
+// โหมดหมวดหมู่: โหลดทุกระดับ แล้วเลือกเฉพาะคำในหมวดนี้ (ข้ามระดับ)
+function setCat(code) {
+  // code === 'fav' = โหมดพิเศษ "คำที่ติดดาวทั้งหมด" (รวมทุกระดับ ไม่แบ่งระดับ)
+  const cat = code === 'fav' ? ['fav', 'คำที่ติดดาวทั้งหมด', '⭐'] : typeof TAGS !== 'undefined' && TAGS.cats.find(c => c[0] === code);
+  if (!cat) return false;
+  const chain = LEVELS.map(l => l[0]);
+  const next = () => {
+    const lv = chain.shift();
+    if (!lv) {
+      ALLW = []; for (const [k] of LEVELS) for (const r of HSK_DATA[k]) ALLW.push({ id: r[0], lv: k, zh: r[1], py: r[2], pos: r[3], en: r[5] || r[4] });
+      WORDS = code === 'fav' ? ALLW.filter(w => FAV.has(w.lv, w.id)) : UNIQ.merge(ALLW.filter(w => ((TAGS.d[w.lv][w.id] || '').split('|')[0]) === code));   // ตัวจีนเดียวกันหลายระดับ → รวมเป็นข้อเดียว (โหมดดาวไม่รวม)
+      CATMODE = code; LV = LEVELS[0][0];
+      $('levels').hidden = true; $('reset').hidden = true; $('selFlash').hidden = true;
+      $('catBar').hidden = false; $('catName').textContent = `${cat[2]} ${cat[1]}`; $('catN').textContent = `${WORDS.length.toLocaleString('en-US')} คำ · ทุกระดับ HSK`;
+      $('catFlash').href = 'flash.html?cat=' + code; if (code === 'fav') { $('catFlash').textContent = '🃏 Flashcard คำที่ติดดาว'; $('catBar').querySelector('a[href="cats.html"]').hidden = true }
+      pickIds = null; selIds = new Set(); updPick(); setRange(true); stats(); start();
+      const m = qp.get('mode'); if (m && ['all', 'new', 'wrong', 'right', 'fav', 'cover'].includes(m)) { $('mode').value = m; setRange(true); start(true) }
+      if (qp.get('tab') === 'log') tab(true);
+      return
+    }
+    loadLevel(lv, next)
+  };
+  next(); return true
 }
 // สร้างปุ่มเลือกระดับ
 for (const [k, label, n] of LEVELS) { const b = document.createElement('button'); b.innerHTML = `${label}<small>${n.toLocaleString('en-US')} คำ</small>`; b.dataset.lv = k; b.onclick = () => setLevel(k); $('levels').append(b) }
@@ -108,9 +140,10 @@ function fromNumbers(s) {
     return (letters.slice(0, i + 1) + MARKS[n] + letters.slice(i + 1)).normalize('NFC');
   });
 }
-// ตรวจคำตอบ: answer อาจมีหลายแบบคั่นด้วย | / needTone=false = ไม่สนวรรณยุกต์
+// ตรวจคำตอบ: answer อาจมีหลายแบบคั่นด้วย | หรือ / (เช่น shéi/shuí) ตอบแบบใดแบบหนึ่งก็ถูก
+// needTone=false = ไม่สนวรรณยุกต์
 function matches(input, answer, needTone) {
-  return answer.split('|').some(ans => {
+  return answer.split(/[|\/]/).some(ans => {
     let a = fromNumbers(base(input)), b = base(ans);
     if (!needTone) { a = strip(a).replace(/[0-5]/g, ''); b = strip(b) }
     // ü นับเป็น u: พิมพ์ lu / lv / lü ถูกหมด (เทียบแบบไม่สนจุดสองจุด)
@@ -123,11 +156,23 @@ function matches(input, answer, needTone) {
 
 // เช็กว่าคำ w อยู่ในชุดคำ m ไหม (ทุกคำ/ยังไม่เคยตอบ/ตอบผิดล่าสุด/ตอบถูกล่าสุด/เคยผิด/ตอบแล้ว)
 function inSet(w, m) {
-  const p = P[w.id];
+  if (m === 'fav') return FAV.has(w.lv || LV, w.id);       // ชุด "คำที่ติดดาว"
+  if (m === 'cover') return coverFirst().has(w.lv + '|' + w.zh) && !UNIQ.seen.has(w.lv || LV, w.zh);   // ชุด "ฝึกให้ครบ": ตัวจีนไม่ซ้ำ + ยังไม่เคยฝึกในรอบนี้
+  const p = pg(w);
   if (m === 'new') return !p; if (m === 'wrong') return p && !p.ok; if (m === 'right') return p && p.ok;
   if (m === 'ever') return p && p.w > 0; if (m === 'done') return !!p; return true
 }
 /* ช่อง "ข้อ ถึง" นับตามจำนวนคำในชุดที่เลือก (เช่น ผิด 50 คำ ก็ใส่ได้ไม่เกิน 50) */
+/* ---------- โหมด "ฝึกให้ครบ (ไม่ซ้ำ)" ----------
+   ดึงเฉพาะคำที่ยังไม่เคยฝึก (ตัวจีนซ้ำนับคำเดียว) ฝึกไปเรื่อยๆ จนครบทุกคำ จึงไม่วนซ้ำคำเดิม */
+let _cw = null, _cs = null;
+function coverFirst() { if (_cw !== WORDS) { _cw = WORDS; _cs = new Set(UNIQ.coverStat(WORDS).first.keys()) } return _cs }
+function updCover() {
+  const on = $('mode').value === 'cover'; $('coverInfo').hidden = !on; if (!on) return;
+  const c = UNIQ.coverStat(WORDS);
+  $('coverTxt').textContent = c.left ? `คำไม่ซ้ำทั้งหมด ${c.total.toLocaleString('en-US')} คำ · ฝึกแล้ว ${c.done.toLocaleString('en-US')} · เหลือ ${c.left.toLocaleString('en-US')} คำ` : `🎉 ฝึกครบทั้ง ${c.total.toLocaleString('en-US')} คำแล้ว กด "เริ่มรอบครบใหม่" เพื่อฝึกวนอีกรอบ`
+}
+$('coverReset').onclick = () => { UNIQ.seen.reset(WORDS); setRange(true); updCover(); start() };
 function setRange(reset) {
   const n = WORDS.filter(w => inSet(w, $('mode').value)).length, f = $('from'), t = $('to');
   const wasMax = +t.value >= rangeMax; rangeMax = n;
@@ -145,42 +190,70 @@ function clampRange(full) {
   }
 }
 ['from', 'to'].forEach(id => { $(id).addEventListener('input', () => clampRange(false)); $(id).addEventListener('change', () => clampRange(true)) });
-$('mode').onchange = () => setRange(true);
+$('mode').onchange = () => { pickIds = null; setRange(true); updPick(); updCover() };
+
+/* ---------- เลือกจำนวนคำ / เลือกคำเอง ---------- */
+// อัปเดตหน้าตาปุ่ม "เลือกคำเอง"
+function updPick() {
+  const on = !!pickIds;
+  $('pickBtn').classList.toggle('on', on); $('pickClr').hidden = !on;
+  $('pickBtn').textContent = on ? `เลือกคำเอง (${pickIds.size})` : 'เลือกคำเอง';
+}
+// เปิดรายการคำในชุดที่เลือกอยู่ (ตามช่วง "ข้อ ถึง" ปัจจุบัน) ให้ติ๊กเลือก
+$('pickBtn').onclick = () => {
+  const set = WORDS.filter(w => inSet(w, $('mode').value));
+  PICK.open({ words: set, chosen: pickIds, onApply: s => { pickIds = s; updPick(); start() } })
+};
+$('pickClr').onclick = () => { pickIds = null; updPick(); start() };
+$('lim').onchange = () => { if (!pickIds) start() };
 
 // เริ่มรอบใหม่: เลือกคำตามชุดและช่วงข้อ (หรือใช้ custom) แล้วสุ่มถ้าติ๊กไว้
 function start(preview) {
-  let list, wrongRun = false; repeat = again; again = false; missed = new Set();
+  let list, wrongRun = false, useLimit = false; repeat = again; again = false; missed = new Set();
   if (custom) { list = custom; wrongRun = customWrong; custom = null; customWrong = false }
   else {
     const m = $('mode').value; wrongRun = m === 'wrong';
     const set = WORDS.filter(w => inSet(w, m));
     setRange(false); clampRange(true);
     const a = +$('from').value || 1, b = +$('to').value || set.length;
-    list = set.slice(Math.min(a, b) - 1, Math.max(a, b))
+    list = pickIds ? set.filter(w => pickIds.has(w.id)) : set.slice(Math.min(a, b) - 1, Math.max(a, b))   // เลือกเอง → เอาเฉพาะคำที่ติ๊ก
+    useLimit = !pickIds
   }
   queue = list.slice();
   if ($('shuffle').checked) for (let i = queue.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0;[queue[i], queue[j]] = [queue[j], queue[i]] }   // สลับลำดับแบบ Fisher-Yates
+  const lim = Math.floor(+$('lim').value);
+  if (useLimit && lim > 0) { queue = queue.slice(0, lim); list = queue }   // จำกัดจำนวนข้อ (สุ่มก่อนตัด จึงได้ N คำแบบสุ่ม)
+  lastRun = { list: list.slice(), repeat };   // จำชุดคำของรอบนี้ไว้ฝึกซ้ำ
   pos = 0; score = [0, 0]; show();
   if (preview && wrongRun && list.length) openReview(list)   // โหมดทบทวนคำผิด: โชว์รายการก่อนเริ่ม
 }
 
 /* ---------- 7) หน้าต่างแสดงคำที่จะทบทวน ---------- */
 
+let rvWords = [], rvCbs = [];   // คำในหน้าต่างทบทวน + ช่องติ๊กของแต่ละคำ
+function rvCount() { const n = rvCbs.filter(c => c.checked).length; $('rvStart').disabled = !n; $('rvStart').textContent = n === rvWords.length ? 'เริ่มทบทวน' : `เริ่มทบทวน (${n} คำ)` }
 function openReview(list) {
-  $('rvTitle').textContent = `ทบทวนคำที่เคยตอบผิด (${list.length} คำ)`;
-  $('rvList').replaceChildren(...list.slice().sort((a, b) => a.id - b.id).map(w => {
-    const it = document.createElement('div'); it.className = 'rv-item';
+  $('rvTitle').textContent = `ทบทวนคำที่เคยตอบผิด (${list.length} คำ) · ติ๊กเลือกคำที่จะฝึกได้`;
+  rvWords = list.slice().sort((a, b) => a.id - b.id); rvCbs = [];
+  $('rvList').replaceChildren(...rvWords.map(w => {
+    const it = document.createElement('label'); it.className = 'rv-item pk-row';
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = true; cb.onchange = rvCount; rvCbs.push(cb);   // ติ๊กไว้ทุกคำก่อน
     const d = document.createElement('div'); d.className = 'rv-desc';
     d.append(el('div', w.py.split('|')[0], 'rv-py'), el('div', w.en));
-    const p = P[w.id];
-    it.append(el('div', w.zh, 'rv-zh zh'), d, el('div', p && p.w ? `ผิด ${p.w}` : '', 'rv-n'));
+    const p = pg(w);
+    it.append(cb, el('div', w.zh, 'rv-zh zh'), d, el('div', p && p.w ? `ผิด ${p.w}` : '', 'rv-n'));
     return it
   }));
+  rvCount();
   $('rvList').scrollTop = 0;
   $('ans').blur(); $('reviewModal').hidden = false; $('rvStart').focus()
 }
 function closeReview() { $('reviewModal').hidden = true; if (cur && !answered) $('ans').focus() }
-$('rvStart').onclick = closeReview; $('rvCancel').onclick = closeReview; $('rvClose').onclick = closeReview;
+// เริ่มทบทวน: ถ้าติ๊กไม่ครบ ให้เริ่มรอบใหม่เฉพาะคำที่ติ๊ก
+$('rvStart').onclick = () => {
+  const sub = rvWords.filter((w, i) => rvCbs[i].checked); closeReview();
+  if (sub.length && sub.length < rvWords.length) { custom = sub; customWrong = false; start(false) }
+}; $('rvCancel').onclick = closeReview; $('rvClose').onclick = closeReview;
 $('reviewModal').onclick = e => { if (e.target === $('reviewModal')) closeReview() };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('reviewModal').hidden) closeReview() });
 // สร้าง element พร้อมข้อความและคลาส
@@ -188,19 +261,29 @@ function el(tag, text, cls) { const e = document.createElement(tag); e.textConte
 
 /* ---------- 8) แสดงโจทย์ / ตรวจคำตอบ ---------- */
 
+// ปุ่มดาวบนการ์ดโจทย์: กดติดดาวคำที่กำลังฝึกได้เลย
+const qStar = FAV.button(() => { setRange(false) });   // ถ้าชุดคำคือ "ติดดาว" จำนวนข้อให้ปรับตาม
+$('qStarSlot').append(qStar);
+
 // แสดงข้อปัจจุบัน (หรือสรุปผลถ้าหมดแล้ว)
 function show() {
   cur = queue[pos]; answered = false;
   $('empty').hidden = !!cur; $('play').hidden = !cur;
   if (!cur) {                                                  // หมดโจทย์: แสดงสรุปรอบ
     $('empty').textContent = queue.length ? `จบรอบแล้ว ตอบถูก ${score[0]} ข้อ ผิด ${score[1]} ข้อ กด “เริ่มรอบใหม่” เพื่อฝึกต่อ` : 'ไม่มีคำในชุดนี้ ลองเปลี่ยนชุดคำหรือช่วงข้อ';
+    if (lastRun && lastRun.list.length) {                      // ปุ่ม "ฝึกชุดนี้ซ้ำ": เริ่มใหม่ด้วยชุดคำเดิม (สุ่มลำดับใหม่ถ้าติ๊กสุ่มไว้)
+      const r = el('button', `ฝึกชุดนี้ซ้ำ (${lastRun.list.length} คำ)`, missed.size ? '' : 'primary');
+      r.type = 'button'; r.onclick = () => { custom = lastRun.list.slice(); customWrong = false; again = lastRun.repeat; start(false) };
+      $('empty').append(document.createElement('br'), r)
+    }
     if (missed.size) {                                         // มีข้อที่ผิด: ใส่ปุ่มทบทวนข้อที่ผิดในรอบนี้
       const list = [...missed], b = el('button', `ทบทวนข้อที่ผิดในรอบนี้ (${list.length})`, 'primary');
       b.type = 'button'; b.onclick = () => review(list); $('empty').append(document.createElement('br'), b)
     }
     return
   }
-  $('meta').textContent = `HSK ${LEVELS.find(l => l[0] === LV)[1].slice(4)} · ${pos + 1} / ${queue.length} · คำที่ ${cur.id}`;
+  qStar.bind(cur.lv || LV, cur.id);                                       // ผูกดาวกับคำของข้อนี้
+  $('meta').textContent = `${UNIQ.lvText(cur)} · ${pos + 1} / ${queue.length} · คำที่ ${cur.id}`;
   $('hanzi').textContent = cur.zh;
   $('ans').value = ''; $('ans').readOnly = false; $('result').hidden = true;
   $('send').textContent = 'ส่งคำตอบ'; $('giveup').hidden = false; $('ans').focus();
@@ -210,9 +293,10 @@ function grade(gaveUp) {
   if (!cur || answered) return;
   const input = $('ans').value.trim();
   if (!gaveUp && !input) { $('ans').focus(); return }           // ยังไม่พิมพ์อะไร ไม่ตรวจ
-  const same = WORDS.filter(w => w.zh === cur.zh);              // คำที่เขียนเหมือนกันแต่อ่านต่าง (ตัวพ้องรูป)
+  const same = (CATMODE ? ALLW : WORDS).filter(w => w.zh === cur.zh);              // คำที่เขียนเหมือนกันแต่อ่านต่าง (ตัวพ้องรูป)
   const ok = !gaveUp && same.some(w => matches(input, w.py, false));
-  const p = P[cur.id] || (P[cur.id] = { c: 0, w: 0, ok: false, t: 0 });
+  for (const a of (cur.alts || [cur])) UNIQ.seen.mark(a.lv || LV, a.zh);   // จำว่าตัวจีนนี้ฝึกแล้ว (ใช้กับโหมดฝึกให้ครบ)
+  const p = pcreate(cur);
   p[ok ? 'c' : 'w']++; p.ok = ok; p.t = Date.now(); save();     // บันทึกผล
   score[ok ? 0 : 1]++; answered = true;
   if (!ok) { missed.add(cur); if (repeat) queue.push(cur) }     // รอบทบทวน: ข้อผิดวนมาถามใหม่ท้ายคิว
@@ -245,7 +329,7 @@ function getCharInfo(ch) {
     return { py, mean, lv };
   }
   const match = WORDS.find(w => w.zh === ch);
-  if (match) return { py: match.py, mean: match.en, lv: LV };
+  if (match) return { py: match.py, mean: match.en, lv: match.lv || LV };
   return null;
 }
 
@@ -269,7 +353,7 @@ function renderCharDetail(ch) {
   card.append(right);
   body.append(card);
 
-  const lvLabel = LEVELS.find(l => l[0] === LV)[1];
+  const lvLabel = CATMODE ? 'หมวดนี้' : LEVELS.find(l => l[0] === LV)[1];
   const related = WORDS.filter(w => w.zh.includes(ch) && w.zh !== ch).slice(0, 10);   // คำที่มีตัวนี้ (ไม่รวมตัวเดี่ยว) สูงสุด 10
   if (related.length) {
     body.append(el('div', `คำศัพท์ที่มี “${ch}” ใน ${lvLabel}`, 'cm-rel-title'));
@@ -288,6 +372,13 @@ function renderCharDetail(ch) {
   }
 }
 
+// ปุ่มดาวในป๊อปอัป (ไอคอนอย่างเดียว) — สร้างครั้งเดียว ผูกกับคำใหม่ทุกครั้งที่เปิด
+const cmStar = FAV.button();
+$('cmStarSlot').append(cmStar);
+const cmEx = EX.box($('cmWordInfo'));   // ประโยคตัวอย่างใต้พินอิน/คำแปล (ex.js)
+const cmInfo = INFO.button();              // ปุ่มระดับภาษา (หน้าปุ่มดาว)
+$('cmInfoSlot').append(cmInfo);
+
 // เปิดป๊อปอัปของคำ word (targetChar = ตัวอักษรที่อยากเลือกไว้ก่อน)
 function openCharModal(word, targetChar) {
   const chars = [...new Set([...word].filter(isHanzi))];        // ตัวอักษรจีนไม่ซ้ำในคำ
@@ -301,6 +392,10 @@ function openCharModal(word, targetChar) {
     ? entries.map(e => `${e.py.split('|')[0]} · ${e.en}${e.pos ? ' · ' + e.pos : ''}`).join(' | ')
     : 'กดเลือกตัวอักษรด้านล่างเพื่อดูความหมายเดี่ยว';
 
+  // ปุ่มดาวของคำนี้ (ผูกกับคำแรกที่ตรงกับตัวอักษรในระดับนี้)
+  if (entries.length) { cmStar.bind(entries[0].lv || LV, entries[0].id); cmInfo.bind(entries[0].lv || LV, entries[0].id, entries[0].zh, entries[0].py); $('cmStarSlot').hidden = false; $('cmInfoSlot').hidden = false } else { $('cmStarSlot').hidden = true; $('cmInfoSlot').hidden = true }
+
+  EX.show(cmEx, entries[0] && (entries[0].lv || LV), entries[0] && entries[0].id);
   // ปุ่มดูลำดับการเขียนของทั้งคำ (ปุ่มเดียวด้านบน)
   $('cmStroke').onclick = () => openStroke(word);
 
@@ -323,7 +418,9 @@ function openCharModal(word, targetChar) {
 }
 
 function closeCharModal() {
+  INFO.close();
   $('charModal').hidden = true;
+  if (!$('log').hidden) table();     // วาดตารางใหม่ เผื่อกดดาวในป๊อปอัป
 }
 $('cmClose').onclick = closeCharModal;
 $('charModal').onclick = e => { if (e.target === $('charModal')) closeCharModal() };
@@ -403,14 +500,15 @@ document.addEventListener('keydown', e => {
 
 // อัปเดตกล่องสถิติ 4 ช่อง
 function stats() {
-  const v = Object.values(P), ok = v.filter(p => p.ok).length;
+  const v = WORDS.map(pg).filter(Boolean), ok = v.filter(p => p.ok).length;
   const c = v.reduce((s, p) => s + p.c, 0), w = v.reduce((s, p) => s + p.w, 0);
   $('sNew').textContent = WORDS.length - v.length; $('sOk').textContent = ok; $('sNo').textContent = v.length - ok;   // ยังไม่เคยตอบ / ล่าสุดถูก / ล่าสุดผิด
   $('sPct').textContent = c + w ? Math.round(100 * c / (c + w)) + '%' : '–';                                           // ความแม่นยำ = ถูก/(ถูก+ผิด)
-  setRange(false)
+  setRange(false); updCover()
 }
 // รายการคำตามตัวกรอง เรียงตามเวลาตอบล่าสุด (ใหม่อยู่บน)
-const listed = () => WORDS.filter(w => inSet(w, $('filter').value)).sort((a, b) => P[b.id].t - P[a.id].t);
+// (คำที่ติดดาวแต่ยังไม่เคยตอบไม่มีข้อมูลใน P จึงใช้ค่าเริ่มต้น t=0)
+const listed = () => WORDS.filter(w => inSet(w, $('filter').value)).sort((a, b) => ((pg(b) || {}).t || 0) - ((pg(a) || {}).t || 0));
 // วาดตารางผลของฉัน: กดที่แถวใดๆ = เปิดป๊อปอัปรายละเอียดคำ + ปุ่มดูแอนิเมชันเขียน
 function table() {
   const list = listed(); $('count').textContent = list.length ? `${list.length} คำ (ตอบล่าสุดอยู่บน) · กดที่แถวเพื่อดูรายละเอียดและลำดับการเขียน` : 'ยังไม่มีคำในรายการนี้';
@@ -421,13 +519,41 @@ function table() {
     const zhTd = el('td', w.zh, 'zh clickable');
     tr.style.cursor = 'pointer';
     tr.onclick = () => openCharModal(w.zh, [...w.zh].find(isHanzi));
-    tr.append(zhTd, mid, el('td', P[w.id].c), el('td', P[w.id].w)); return tr
+    const p = pg(w) || { c: 0, w: 0 };
+    // คอลัมน์ดาว: กดสลับได้ในตารางเลย (ถ้าอยู่ในตัวกรอง "ติดดาว" แล้วเอาดาวออก แถวจะหายทันที)
+    const sb = FAV.button((lv, id, on) => { if ($('filter').value === 'fav' && !on) table() });
+    sb.bind(w.lv || LV, w.id);
+    const starTd = document.createElement('td'); starTd.append(sb);
+    // ช่องติ๊กเลือกคำ (กดแล้วไม่เปิดป๊อปอัปของแถว)
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = selIds.has(w.id); cb.className = 'sel-cb';
+    cb.onclick = e => e.stopPropagation();
+    cb.onchange = () => { cb.checked ? selIds.add(w.id) : selIds.delete(w.id); updSel(list) };
+    const cbTd = document.createElement('td'); cbTd.className = 'sel-td'; cbTd.append(cb);
+    cbTd.onclick = e => { e.stopPropagation(); if (e.target !== cb) cb.click() };   // กดพื้นที่รอบช่องติ๊กก็ติ๊กได้
+    tr.append(cbTd, zhTd, mid, el('td', p.c), el('td', p.w), starTd); return tr
   }));
+  updSel(list)
 }
+// อัปเดตแถบ "เลือกแล้ว N คำ" และช่องติ๊กทั้งหมด (เอาเฉพาะคำที่ยังอยู่ในรายการที่แสดง)
+function updSel(list) {
+  list = list || listed();
+  const shown = new Set(list.map(w => w.id));
+  for (const id of [...selIds]) if (!shown.has(id)) selIds.delete(id);
+  const n = selIds.size;
+  $('selBar').hidden = !n; $('selN').textContent = `เลือกแล้ว ${n} คำ`;
+  $('selAll').checked = !!list.length && n === list.length; $('selAll').indeterminate = n > 0 && n < list.length
+}
+$('selAll').onchange = () => { const list = listed(); selIds = $('selAll').checked ? new Set(list.map(w => w.id)) : new Set(); table() };
+$('selClr').onclick = () => { selIds = new Set(); table() };
+const selWords = () => listed().filter(w => selIds.has(w.id));
+// ฝึกพิมพ์เฉพาะคำที่ติ๊ก
+$('selType').onclick = () => { const l = selWords(); if (l.length) { custom = l; customWrong = false; tab(false); start(false) } };
+// ส่งคำที่ติ๊กไปฝึก flashcard (ส่งเลขคำผ่าน URL)
+$('selFlash').onclick = () => { const l = selWords(); if (l.length) location.href = `flash.html?lv=${encodeURIComponent(LV)}&ids=${l.map(w => w.id).join(',')}` };
 // สลับแท็บ ฝึกตอบ / ผลของฉัน
 function tab(log) { $('log').hidden = !log; $('quiz').hidden = log; $('tabLog').classList.toggle('on', log); $('tabQuiz').classList.toggle('on', !log); if (log) table() }
 $('tabQuiz').onclick = () => tab(false); $('tabLog').onclick = () => tab(true);
-$('filter').onchange = table;
+$('filter').onchange = () => { selIds = new Set(); table() };
 // ทบทวนรายการที่กำหนด (ใช้กับ "เริ่มทบทวน" และข้อที่ผิดในรอบ)
 function review(list) { custom = list; customWrong = true; again = true; tab(false); start(true) }
 $('review').onclick = () => { const list = listed(); const f = $('filter').value; if (f === 'wrong') review(list); else { custom = list; customWrong = f === 'ever'; tab(false); start(true) } };
@@ -435,7 +561,7 @@ $('review').onclick = () => { const list = listed(); const f = $('filter').value
 /* ---------- 12) สำรอง / กู้ / ล้างข้อมูล ---------- */
 
 // สำรองข้อมูล: ดาวน์โหลดเป็นไฟล์ JSON (ใส่ _v:4 ไว้บอกเวอร์ชัน)
-$('export').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(Object.assign({ _v: 4 }, all))], { type: 'application/json' })); a.download = 'hsk3-progress.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) };
+$('export').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(Object.assign({ _v: 4, _fav: FAV.all() }, all))], { type: 'application/json' })); a.download = 'hsk3-progress.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000) };
 $('importBtn').onclick = () => $('file').click();
 // กู้ข้อมูล: ไฟล์ _v:4 ใช้ตรงๆ ส่วนไฟล์เก่า (v3/v2) ย้ายผ่านตาราง MIGRATE
 $('file').onchange = async e => {
@@ -444,7 +570,7 @@ $('file').onchange = async e => {
     const raw = JSON.parse(await f.text());
     if (raw && raw._v === 4) {
       const data = clean(raw); if (!Object.values(data).some(l => Object.keys(l).length)) throw 0;
-      all = data; P = all[LV]; save(); stats(); table(); start(); $('msg').textContent = 'กู้ข้อมูลแล้ว (ทุกระดับ)'
+      all = data; P = all[LV]; if (raw._fav) FAV.replace(raw._fav); save(); stats(); table(); start(); $('msg').textContent = 'กู้ข้อมูลแล้ว (ทุกระดับ)'
     } else {
       all = clean({}); migrateOld(raw, raw && raw._v === 3 ? 'v3' : 'v2', (m, l) => {
         if (m < 0 || !m) { $('msg').textContent = 'อ่านไฟล์สำรองไม่ได้'; return }
@@ -464,13 +590,14 @@ $('reset').onclick = () => {
 
 /* ---------- 13) เริ่มต้นหน้า (boot) ---------- */
 
+const CATQ = new URLSearchParams(location.search).get('cat');   // ?cat=รหัสหมวด = โหมดหมวดหมู่ (ข้ามระดับ)
 let last = '4'; try { last = localStorage.getItem(LASTKEY) || '4' } catch (e) { }   // ระดับเริ่มต้น = ล่าสุดที่เปิด
 const qp = new URLSearchParams(location.search);
 if (LEVELS.some(l => l[0] === qp.get('lv'))) last = qp.get('lv');                  // ?lv= ใน URL มาก่อน
 // เปิดระดับ แล้วทำตาม ?mode= (เริ่มทบทวนทันที) และ ?tab=log (เปิดแท็บผลของฉัน)
-const boot = () => setLevel(LEVELS.some(l => l[0] === last) ? last : '4', () => {
+const boot = () => CATQ && setCat(CATQ) ? 0 : setLevel(LEVELS.some(l => l[0] === last) ? last : '4', () => {
   const m = qp.get('mode');
-  if (m && ['all', 'new', 'wrong', 'right'].includes(m)) { $('mode').value = m; setRange(true); start(true) }
+  if (m && ['all', 'new', 'wrong', 'right', 'fav', 'cover'].includes(m)) { $('mode').value = m; setRange(true); start(true) }
   if (qp.get('tab') === 'log') tab(true)
 });
 // ถ้ามีผลเก่ารอย้าย ให้ย้ายก่อนแล้วค่อยเริ่ม

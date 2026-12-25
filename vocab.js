@@ -3,6 +3,7 @@
    ไฟล์นี้ใช้ร่วมกัน 2 หน้า
      1) vocab.html : ดูคำศัพท์ "ทีละระดับ" (SCOPE = 'level')
      2) index.html : ค้นหา "ทุกระดับ" แล้วแสดงผลในป๊อปอัป (SCOPE = 'all')
+     3) cats.html  : ดูคำศัพท์ "ตามหมวดหมู่" ทุกระดับรวมกัน เต็มหน้าจอ (SCOPE = 'cat')
    ===================================================================== */
 
 /* ---------- 1) ค่าคงที่ และตัวแปรกลาง ---------- */
@@ -23,6 +24,10 @@ const norm = s => String(s).normalize('NFD').replace(/u\u0308|u:|v/gi, 'u').repl
 // LV = ระดับที่เปิดอยู่ (หน้า vocab) / WORDS = คำของระดับนั้น / ALL = คำทุกระดับรวมกัน
 // FILTERED = รายการที่ผ่านการค้นหาแล้ว / shown = แสดงไปแล้วกี่คำ / GLOBAL = โหมดค้นทุกระดับหรือไม่
 // modalIdx = ลำดับคำที่เปิดอยู่ในป๊อปอัป / selectedChar = ตัวอักษรที่เลือกดูเดี่ยว / tok = ตัวกันโหลดซ้อน
+// favMode = หน้าหลักกำลังแสดง "รายการคำที่ติดดาว" ในป๊อปอัป / favOnly = หน้าคลังรายระดับกรองเฉพาะที่ติดดาว
+let favMode = false, favOnly = false;
+let catCode = null;  // หน้า cats.html: รหัสหมวดที่กำลังดู
+let uniqLv = null;   // หน้าหลัก: รหัสระดับที่กำลังดู "ตัวจีนไม่ซ้ำของระดับนี้" ในป๊อปอัป (null = ไม่ได้เปิด)
 let singleMode = false;   // true = คำที่เปิดอยู่มีตัวจีนตัวเดียว (ซ่อนแท็บและการ์ดตัวอักษร เหลือแค่รายการคำที่เกี่ยวข้อง)
 let LV = '4', WORDS = [], ALL = [], FILTERED = [], shown = 0, GLOBAL = false, modalIdx = -1, selectedChar = null, tok = 0;
 const BYLV = {};   // แคชคำที่แปลงรูปแล้วของแต่ละระดับ จะได้ไม่ต้องแปลงซ้ำ
@@ -114,6 +119,10 @@ function makeItem(w, idx) {
     const card = document.createElement('button');
     card.type = 'button'; card.className = 'v-item';
     card.append(el('div', w.zh, 'v-item-zh zh'));
+    if (SCOPE !== 'level') {                                   // ป๊อปอัปหน้าหลักและหน้าหมวดหมู่: ใต้ตัวจีนแสดงพินอิน + คำแปล (ไม่แสดงระดับ HSK)
+        card.append(el('div', w.py.split('|').join(' / '), 'v-item-py'), el('div', w.th, 'v-item-th'));
+    }   // ค้นข้ามระดับ: ใต้ตัวจีนบอกว่าอยู่ HSK ระดับไหน
+    if (!w.syn && FAV.has(w.lv, w.id)) card.append(FAV.mini());   // คำที่ติดดาวมีดาวเล็กที่มุมการ์ด
     card.onclick = () => openWordModal(idx);   // กดการ์ด = เปิดป๊อปอัปรายละเอียดคำ
     return card;
 }
@@ -127,14 +136,48 @@ function drawItems(from, to) {
     if (!$('vMore').hidden) $('vMore').textContent = `แสดงเพิ่ม (เหลืออีก ${FILTERED.length - to} คำ)`;
 }
 
+// รายการตัวอักษรเดี่ยวไม่ซ้ำของระดับ lv (เฉพาะตัวใหม่ ที่ไม่เคยออกในระดับก่อนหน้า): ถ้าตัวนั้นเป็นคำเดี่ยวในระดับนี้ใช้คำนั้นเลย (ดาว/ระดับภาษาใช้ได้)
+// ถ้าไม่ใช่ สร้างรายการจำลอง (syn:true) จากพจนานุกรม CHAR_DATA เพื่อแสดงพินอิน/ความหมาย (ไม่มีปุ่มดาว)
+function uniqueChars(lv) {
+    const words = build(lv), single = new Map();
+    for (const w of words) if (w.zh.length === 1 && !single.has(w.zh)) single.set(w.zh, w);
+    // ตัวที่เคยอยู่ในระดับก่อนหน้าแล้วไม่นับซ้ำ (ตรงกับใบคัดตัวจีน PDF: HSK 1 = 248, HSK 2 = 123, … รวม 3,088 ตัว)
+    const seenCh = new Set(), out = [];
+    for (const [k] of LEVELS) { if (k === lv) break; for (const w of build(k)) for (const ch of w.zh) seenCh.add(ch) }
+    for (const w of words) for (const ch of w.zh) {
+        if (!isHanzi(ch) || seenCh.has(ch)) continue;
+        seenCh.add(ch);
+        if (single.has(ch)) { out.push(single.get(ch)); continue; }
+        const info = getCharInfo(ch) || { py: '', mean: '' };
+        out.push({ id: 0, zh: ch, py: info.py, th: info.mean || '–', en: info.mean || '', pos: '', lv, syn: true, k: [ch, norm(info.py), norm(info.mean || ''), ''] });
+    }
+    return out;
+}
+
+// วางป๊อปอัปผลค้นหาให้อยู่ "ใต้ช่องค้นหา" เสมอ เพื่อให้เห็นคำที่กำลังพิมพ์ (ไม่ถูกผลลัพธ์บัง)
+// top = ขอบล่างของช่องค้นหา + 10px (ไม่ให้สูงกว่าขอบล่างแถบนำทางด้านบน) และจำกัดความสูงให้พอดีจอ
+function placePop() {
+    const p = $('resPop'), q = $('q');
+    if (!p || p.hidden || !q) return;
+    const nav = document.querySelector('.topnav'), navB = nav ? nav.getBoundingClientRect().bottom : 0;
+    const top = Math.max(q.getBoundingClientRect().bottom + 10, navB + 12);
+    p.style.top = top + 'px';
+    p.style.maxHeight = `calc(100vh - ${Math.round(top)}px - var(--tb-h, 0px) - 14px)`;
+}
+window.addEventListener('resize', placePop);
+window.addEventListener('scroll', placePop, { passive: true });
+
 // ฟังก์ชันหลักที่วาดผลลัพธ์ใหม่ทุกครั้งที่ค้นหาหรือเปลี่ยนตัวเลือก
 function renderGrid() {
     const q = $('q').value.trim();
-    // หน้าหลัก: ป๊อปอัปผลค้นหาจะเปิดเมื่อมีข้อความค้นหา และปิดเมื่อช่องว่าง
-    if ($('resPop')) $('resPop').hidden = !q;
-    if ($('resBack')) $('resBack').hidden = !q;   // ฉากหลังฝ้าเปิด/ปิดพร้อมป๊อปอัป
+    // หน้าหลัก: ป๊อปอัปเปิดเมื่อมีข้อความค้นหา หรือกำลังดูรายการคำที่ติดดาว (favMode) และปิดเมื่อไม่มีทั้งสอง
+    const open = !!q || favMode || !!uniqLv;
+    if ($('resPop')) { $('resPop').hidden = !open; placePop() }
+    if ($('resBack')) $('resBack').hidden = !open;   // ฉากหลังฝ้าเปิด/ปิดพร้อมป๊อปอัป
+    updateFavUI();
+    if ($('favAct')) $('favAct').hidden = !(favMode && !q && FAV.count() > 0);   // ปุ่มฝึกคำที่ติดดาวทั้งหมด (โผล่เฉพาะตอนดูรายการดาว)
     if (SCOPE === 'all') {
-        if (!q) {                                           // ช่องว่าง: เคลียร์ทุกอย่าง
+        if (!open) {                                           // ช่องว่าง: เคลียร์ทุกอย่าง
             FILTERED = []; GLOBAL = true; $('grid').replaceChildren();
             $('vMore').hidden = true; $('vEmpty').hidden = true; $('vCount').textContent = '';
             return;
@@ -144,14 +187,34 @@ function renderGrid() {
             loadAll(() => { if (t === tok) renderGrid(); }); // t === tok กันผลของการพิมพ์รอบเก่ามาทับ
             return;
         }
-        GLOBAL = true; FILTERED = filterWords(q, ALL);
-        $('vCount').textContent = `พบ ${FILTERED.length} คำ · ค้นจากทุกระดับ`;
+        GLOBAL = true;
+        // มีคำค้น = ค้นปกติ / ไม่มีคำค้นแต่เปิดโหมดดาว = แสดงเฉพาะคำที่ติดดาวทุกระดับ
+        if (!q && uniqLv) {
+            // ตัวจีนตัวเดี่ยวที่ไม่ซ้ำของระดับนี้: แตกทุกคำในระดับเป็นตัวอักษรทีละตัว (饭 ใน 米饭/晚饭 นับครั้งเดียว) เรียงตามที่เจอก่อน
+            FILTERED = uniqueChars(uniqLv);
+            $('vCount').textContent = `${lvLabel(uniqLv)} · ตัวจีนใหม่ไม่ซ้ำระดับก่อนหน้า ${FILTERED.length} ตัว`;
+        } else {
+            // ค้นข้ามระดับ: ตัวจีนเดียวกันรวมเป็นใบเดียว
+            FILTERED = q ? UNIQ.merge(filterWords(q, ALL)) : ALL.filter(w => FAV.has(w.lv, w.id));
+            $('vCount').textContent = q ? `พบ ${FILTERED.length} คำ · ค้นจากทุกระดับ` : `คำที่ติดดาว ${FILTERED.length} คำ`;
+        }
+    } else if (SCOPE === 'cat') {                           // หน้าหมวดหมู่: คำในหมวดนี้ทุกระดับ (ตัวจีนซ้ำรวมเป็นใบเดียว) ค้นได้เฉพาะในหมวด
+        if (!ALL.length) { const t = ++tok; $('vCount').textContent = 'กำลังโหลดคำศัพท์…'; loadAll(() => { if (t === tok) renderGrid(); }); return; }
+        GLOBAL = true;
+        // ป้ายหมวดของคำอยู่ใน TAGS.d[ระดับ][id] ช่องแรกคือรหัสหมวด
+        const pool = ALL.filter(w => ((TAGS.d[w.lv] || {})[w.id] || '').split('|')[0] === catCode);
+        FILTERED = UNIQ.merge(q ? filterWords(q, pool) : pool);
+        const cat = TAGS.cats.find(c => c[0] === catCode) || ['', catCode, ''];
+        $('vCount').textContent = `${cat[2]} ${cat[1]} · ${q ? 'พบ ' : ''}${FILTERED.length} คำ · ทุกระดับ HSK`;
+        if ($('cQuiz')) { $('cQuiz').href = 'quiz.html?cat=' + catCode; $('cFlash').href = 'flash.html?cat=' + catCode; }
     } else {                                                // หน้า vocab: ค้นเฉพาะระดับที่เลือก
-        GLOBAL = false; FILTERED = q ? filterWords(q, WORDS) : WORDS;
-        $('vCount').textContent = q ? `พบ ${FILTERED.length} คำใน ${lvLabel(LV)}` : `${FILTERED.length} คำ`;
+        GLOBAL = false;
+        FILTERED = q ? filterWords(q, WORDS) : WORDS;
+        if (favOnly) FILTERED = FILTERED.filter(w => FAV.has(w.lv, w.id));   // กรองเฉพาะที่ติดดาว
+        $('vCount').textContent = (q ? `พบ ${FILTERED.length} คำใน ${lvLabel(LV)}` : `${FILTERED.length} คำ`) + (favOnly ? ' · เฉพาะที่ติดดาว' : '');
     }
     $('vEmpty').hidden = FILTERED.length > 0;               // ไม่เจอเลยให้ขึ้นข้อความ "ไม่พบ"
-    $('vEmpty').textContent = 'ไม่พบคำศัพท์ที่ตรงกับการค้นหา';
+    $('vEmpty').textContent = !q && (favMode || favOnly) ? 'ยังไม่มีคำที่ติดดาว' : 'ไม่พบคำศัพท์ที่ตรงกับการค้นหา';
     shown = Math.min(PAGE, FILTERED.length);                // เริ่มแสดงหน้าแรก PAGE คำ
     $('grid').replaceChildren();
     drawItems(0, shown);
@@ -200,7 +263,8 @@ function renderCharDetail(ch) {
             desc.append(el('span', rw.py.split('|')[0], 'cm-rel-py'), document.createTextNode(rw.th + ' · ' + lvLabel(rw.lv)));
             item.append(el('span', rw.zh, 'cm-rel-zh zh'), desc);
             item.onclick = () => {                           // กดคำที่เกี่ยวข้อง = เปิดป๊อปอัปของคำนั้น
-                const i = FILTERED.indexOf(rw);
+                let i = FILTERED.indexOf(rw);
+                if (i < 0 && SCOPE !== 'level') { FILTERED.push(rw); i = FILTERED.length - 1; }   // หน้าหลัก/หน้าหมวด: คำที่ไม่อยู่ในรายการ เพิ่มต่อท้ายชั่วคราวเพื่อเปิดดูรายละเอียด
                 if (i >= 0) openWordModal(i, ch);            // คำอยู่ในผลลัพธ์ปัจจุบัน เปิดได้เลย
                 else { $('q').value = ''; setLevel(rw.lv, () => openWordModal(FILTERED.indexOf(rw), ch)); } // ไม่อยู่ ให้สลับไประดับนั้นก่อน
             };
@@ -214,12 +278,16 @@ function renderCharDetail(ch) {
 
 /* ---------- 5) ป๊อปอัปรายละเอียดคำศัพท์ ---------- */
 
+const vmEx = EX.box($('vmPos'));   // กล่องประโยคตัวอย่างใต้ชนิดคำ
 // เปิดป๊อปอัปของคำลำดับที่ idx ใน FILTERED (focusChar = ตัวอักษรที่อยากให้เลือกไว้ก่อน)
 function openWordModal(idx, focusChar = null) {
     const w = FILTERED[idx];
     if (!w) return;
     modalIdx = idx;
-    $('vmMeta').textContent = `${lvLabel(w.lv)} · คำที่ ${w.id}`;
+    vmInfo.bind(w.lv, w.id, w.zh, w.py);                       // ผูกปุ่มระดับภาษากับคำที่เปิดอยู่
+    if (!w.syn) vmStar.bind(w.lv, w.id);                       // ผูกปุ่มดาวกับคำที่เปิดอยู่ (ตัวอักษรจำลองไม่มีดาว)
+    $('vmStarSlot').style.visibility = w.syn ? 'hidden' : '';
+    $('vmMeta').textContent = w.syn ? `ตัวอักษรใน ${lvLabel(w.lv)}` : w.lvs ? `${UNIQ.lvText(w)} · คำที่ ${w.id}` : `${lvLabel(w.lv)} · คำที่ ${w.id}`;
     // ใส่ตัวจีนทีละตัว: ตัวอักษรจีนกดได้ (ดูความหมายเดี่ยว) ส่วนเครื่องหมายอื่นแสดงเฉยๆ
     const wordEl = $('vmWord'); wordEl.replaceChildren();
     for (const ch of w.zh) {
@@ -232,6 +300,7 @@ function openWordModal(idx, focusChar = null) {
     $('vmTh').textContent = w.th;                              // คำแปลไทย
     $('vmEn').textContent = w.en !== w.th ? w.en : '';         // คำแปลอังกฤษ (ซ่อนถ้าซ้ำกับไทย)
     $('vmPos').textContent = w.pos || '';                      // ชนิดของคำ
+    EX.show(vmEx, w.syn ? null : w.lv, w.id);                  // ประโยคตัวอย่าง (ex.js; ตัวอักษรจำลองไม่มี)
     const chars = [...new Set([...w.zh].filter(isHanzi))];     // ตัวอักษรจีนที่ไม่ซ้ำกันในคำนี้
     $('vmStroke').hidden = !chars.length;                      // ปุ่มแอนิเมชันเขียน (อันเดียวด้านบน)
     $('vmStroke').onclick = () => openStroke(w.zh);
@@ -253,7 +322,37 @@ function openWordModal(idx, focusChar = null) {
     $('vmNext').disabled = idx >= FILTERED.length - 1;
     $('wordModal').hidden = false;
 }
-function closeWordModal() { $('wordModal').hidden = true; }
+// ปิดป๊อปอัปคำ: ถ้าอยู่ในโหมดดู "เฉพาะที่ติดดาว" ให้วาดรายการใหม่ (เผื่อเพิ่งเอาดาวออก)
+function closeWordModal() { INFO.close(); $('wordModal').hidden = true; if (favMode || favOnly) renderGrid(); }
+
+/* ---------- ปุ่มดาวในป๊อปอัปคำ (ไอคอนอย่างเดียว) ---------- */
+// ตัวอัปเดตกล่องสรุปดาว: ปุ่มกรอง ★ ในหน้าคลังรายระดับ (แสดงจำนวนดาวของระดับนั้น)
+function updateFavUI() {
+    const b = $('favOnly'); if (!b) return;
+    b.classList.toggle('on', favOnly);
+    b.setAttribute('aria-pressed', favOnly ? 'true' : 'false');
+    b.innerHTML = FAV.svg(favOnly, 20) + `<b>${FAV.count(LV)}</b>`;
+}
+// กดดาวในป๊อปอัป: อัปเดตดาวเล็กบนการ์ดในตาราง + จำนวนดาว + แจ้งหน้าหลักให้อัปเดตตัวเลข
+const vmStar = FAV.button((lv, id, on) => {
+    const card = $('grid').children[modalIdx];
+    if (card) {
+        const mini = card.querySelector('.star-mini');
+        if (on && !mini) card.append(FAV.mini()); else if (!on && mini) mini.remove();
+    }
+    updateFavUI();
+    if (window.onFavChange) window.onFavChange();
+});
+$('vmStarSlot').append(vmStar);
+// ปุ่มระดับภาษา (อยู่หน้าปุ่มดาว) กดแล้วเปิดแผงด้านข้าง
+const vmInfo = INFO.button();
+$('vmInfoSlot').append(vmInfo);
+
+// หน้าหลัก: เปิดรายการคำที่ติดดาวทั้งหมดในป๊อปอัป (เรียกจากปุ่มบนหน้าหลัก)
+window.showFavList = () => { favMode = true; uniqLv = null; $('q').value = ''; renderGrid(); };
+// หน้าหลัก: เปิดรายการ "ตัวจีนไม่ซ้ำ" ของระดับ lv ในป๊อปอัป (เรียกจากปุ่มบนการ์ดระดับ)
+window.showUniqList = lv => { uniqLv = lv; favMode = false;
+ $('q').value = ''; renderGrid(); };
 $('vmClose').onclick = closeWordModal;
 $('wordModal').onclick = e => { if (e.target === $('wordModal')) closeWordModal(); };   // กดพื้นหลังมืดเพื่อปิด
 $('vmPrev').onclick = () => { if (modalIdx > 0) openWordModal(modalIdx - 1); };
@@ -329,15 +428,17 @@ $('swSpeed').onchange = buildWriters;                          // เปลี�
 /* ---------- 7) เหตุการณ์ทั่วไป ---------- */
 
 // ปุ่ม ✕ ในป๊อปอัปผลค้นหา (หน้าหลัก): ล้างคำค้น ป๊อปอัปจะปิดเอง
-if ($('resClose')) $('resClose').onclick = () => { $('q').value = ''; renderGrid(); };
+// ปิดผลค้นหา/รายการดาว: ล้างคำค้นและออกจากโหมดดาว
+function closeRes() { favMode = false; uniqLv = null; $('q').value = ''; renderGrid(); }
+if ($('resClose')) $('resClose').onclick = closeRes;
 // กดที่ฉากหลังฝ้า = ปิดผลค้นหา (และกันไม่ให้กดโดนของข้างหลัง)
-if ($('resBack')) $('resBack').onclick = () => { $('q').value = ''; renderGrid(); };
+if ($('resBack')) $('resBack').onclick = closeRes;
 
 // Esc ปิดป๊อปอัปผลค้นหา (เฉพาะตอนไม่มีหน้าต่างอื่นเปิดทับอยู่)
 // ต้องวางก่อนตัวจัดการ keydown ด้านล่าง เพื่อไม่ให้ Esc เดียวปิดสองอย่างพร้อมกัน
 document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && $('resPop') && !$('resPop').hidden && $('wordModal').hidden && $('strokeModal').hidden) {
-        $('q').value = ''; renderGrid();
+        closeRes();
     }
 });
 
@@ -349,7 +450,9 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'ArrowLeft' && modalIdx > 0) openWordModal(modalIdx - 1);
     else if (e.key === 'ArrowRight' && modalIdx < FILTERED.length - 1) openWordModal(modalIdx + 1);
 });
-$('q').addEventListener('input', renderGrid);                  // พิมพ์เมื่อไรก็ค้นใหม่ทันที
+$('q').addEventListener('input', () => { favMode = false; uniqLv = null; renderGrid(); });   // พิมพ์เมื่อไรก็ค้นใหม่ทันที (ออกจากโหมดดาว)
+// หน้าคลังรายระดับ: ปุ่มกรอง ★ สลับดูเฉพาะที่ติดดาว
+if ($('favOnly')) $('favOnly').onclick = () => { favOnly = !favOnly; renderGrid(); };
 // หน้าหลัก: พอคลิกช่องค้นหาครั้งแรกก็เริ่มโหลดทุกระดับรอไว้ จะได้ค้นเร็ว
 if (SCOPE === 'all') $('q').addEventListener('focus', () => { if (!ALL.length) loadAll(() => { }); }, { once: true });
 
@@ -360,8 +463,20 @@ try { last = localStorage.getItem(LASTKEY) || '4'; } catch (e) { }
 const qp = new URLSearchParams(location.search);
 if (LEVELS.some(l => l[0] === qp.get('lv'))) last = qp.get('lv');
 if (SCOPE === 'all') { renderGrid(); }                         // หน้าหลัก: ช่องว่าง = ไม่แสดงอะไร
+else if (SCOPE === 'cat') {                                    // หน้าหมวดหมู่: เลือกหมวดจาก ?cat= (ไม่มี/ผิด = หมวดแรก) แล้วโหลดคำทุกระดับ
+    const c0 = qp.get('cat');
+    catCode = TAGS.cats.some(c => c[0] === c0) ? c0 : TAGS.cats[0][0];
+    const sel = $('catSel');
+    if (sel) {
+        for (const [code, name, ic] of TAGS.cats) { const o = document.createElement('option'); o.value = code; o.textContent = `${ic} ${name}`; sel.append(o); }
+        sel.value = catCode;
+        sel.onchange = () => { catCode = sel.value; $('q').value = ''; history.replaceState(null, '', '?cat=' + catCode); renderGrid(); };
+    }
+    renderGrid();
+}
 else setLevel(LEVELS.some(l => l[0] === last) ? last : '4', () => {
     if (qp.get('focus')) $('q').focus();
+    if (qp.get('fav')) { favOnly = true; renderGrid(); }          // ?fav=1 = เปิดมาก็กรองเฉพาะที่ติดดาว
     // โหลดคำทุกระดับรอไว้เบื้องหลัง เพื่อให้ "คำศัพท์ที่เกี่ยวข้อง" ในป๊อปอัปแสดงคำจากทุกระดับ (เหมือนหน้าหลัก)
     if (!ALL.length) loadAll(() => { });
 });

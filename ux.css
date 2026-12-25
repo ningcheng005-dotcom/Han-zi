@@ -1,0 +1,27 @@
+/* ux.css — ปรับ UX/UI มือถือ: ตัวเลือกพับเก็บ, การ์ดขึ้นก่อน, ปุ่มหลักอยู่ใกล้นิ้วโป้ง */
+.ux-toggle { display: none }
+@media (max-width: 700px) {
+  /* ระดับ HSK: แถวเดียวเลื่อนซ้ายขวา แทนที่จะกินที่ 3 บรรทัด */
+  .wrap > .chips#levels { flex-wrap: nowrap !important; overflow-x: auto !important; display: flex !important; grid-template-columns: none !important; gap: 8px; padding: 2px 2px 8px; margin: 0 -2px 6px; scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x proximity }
+  .wrap > .chips#levels::-webkit-scrollbar { display: none }
+  .wrap > .chips#levels button { flex: 0 0 auto; min-width: 82px; padding: 7px 12px; scroll-snap-align: start }
+  /* สถิติ: เตี้ยลง ไม่แย่งที่การ์ด */
+  .wrap > .stats { gap: 6px; margin-bottom: 8px }
+  .wrap > .stats div { padding: 6px 4px; font-size: .68rem; border-radius: 12px }
+  .wrap > .stats strong { font-size: 1.15rem; line-height: 1.15 }
+  /* แถบตั้งค่าพับได้ */
+  .ux-fold { padding: 0 }
+  .ux-toggle { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 11px 14px; background: transparent; border: 0; box-shadow: none; text-align: left; font: inherit; font-weight: 600; color: inherit; border-radius: inherit }
+  .ux-toggle .ux-sum { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 400; opacity: .7; font-size: .85rem }
+  .ux-toggle .ux-arr { transition: transform .2s }
+  .ux-fold:not(.closed) .ux-arr { transform: rotate(180deg) }
+  .ux-fold.closed > .q-ctl { display: none }
+  .ux-fold > .q-ctl { padding: 0 14px 14px }
+  .ux-fold > .cover-info { margin: 0 14px 10px }
+  /* ปุ่มเริ่มใหม่เต็มความกว้างเมื่อเปิดแถบตั้งค่า */
+  .ux-fold .q-ctl #restart, .ux-fold .q-ctl #start { flex: 1 1 100%; margin-left: 0 !important; padding: 12px }
+  /* flash: ปุ่มให้คะแนนใหญ่และอยู่ใต้การ์ดทันที, ปุ่มนำทางเป็นรอง */
+  .fc-play .fc-rate button { padding: 15px 8px; font-size: 1.05rem }
+  .fc-play .fc-nav button { padding: 9px 6px; font-size: .85rem }
+  .fc-play .hint { display: none }
+}

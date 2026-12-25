@@ -6,59 +6,161 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <title>แฟลชการ์ด · HSK 3.0</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="vocab.css">
     <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="nav.css">
+    <link rel="stylesheet" href="ux.css">
 </head>
 
 <body>
-    <div class="header">
-        <h1>แฟลชการ์ด</h1>
-        <div class="hbtns">
-            <a class="btnlink" href="index.html">← หน้าหลัก</a>
-            <button type="button" id="theme">🌙</button>
+    <script src="nav.js"></script>
+    <div class="wrap">
+        <!-- แถบบอกหมวด (โผล่เฉพาะโหมดหมวดหมู่ ?cat=...) -->
+        <div id="catBar" class="cat-bar" hidden>
+            <div><strong id="catName"></strong><small id="catN"></small></div>
+            <a class="btnlink" href="cats.html">☰ เปลี่ยนหมวด</a>
+            <a class="btnlink" id="catQuiz" href="quiz.html">⌨ ฝึกพิมพ์หมวดนี้</a>
         </div>
-    </div>
-    <div class="wrap fc-wrap">
         <div class="chips" id="levels"></div>
+        <nav><button id="tabCard" class="on">ฝึกการ์ด</button><button id="tabLog">ผลของฉัน / ทบทวน</button></nav>
         <div class="stats">
             <div><strong id="fNew">0</strong>ยังไม่เคยดู</div>
             <div><strong id="fLearn" style="color:var(--red)">0</strong>ยังไม่จำ</div>
             <div><strong id="fKnow" style="color:var(--ok)">0</strong>จำได้แล้ว</div>
             <div><strong id="fPct">–</strong>จำได้</div>
         </div>
+        <section id="fcStudy">
+        <!-- แถบตั้งค่า: หน้าตาเหมือนหน้าฝึกพิมพ์ (ทุกตัวเลือกอยู่แถวเดียว จอแคบตัดบรรทัดเอง) -->
         <div class="card">
-            <div class="fc-opts">
+            <div class="q-ctl">
                 <select id="deck" aria-label="ชุดการ์ด">
                     <option value="todo">ที่ยังไม่จำ (ใหม่ + ยังไม่จำ)</option>
                     <option value="new">ยังไม่เคยดู</option>
                     <option value="learn">ยังไม่จำ</option>
                     <option value="know">จำได้แล้ว</option>
+                    <option value="star">ติดดาว</option>
+                    <option value="cover">ฝึกให้ครบ (ไม่ซ้ำ)</option>
                     <option value="all">ทุกคำ</option>
                 </select>
                 <select id="side" aria-label="ด้านหน้า">
                     <option value="zh">ด้านหน้า: ตัวจีน</option>
                     <option value="th">ด้านหน้า: คำแปลไทย</option>
                 </select>
+                <select id="pyMode" aria-label="พินอินด้านหน้า">
+                    <option value="hint">พินอิน: กดดูได้</option>
+                    <option value="on">พินอิน: แสดงเสมอ</option>
+                    <option value="off">พินอิน: ไม่แสดง</option>
+                </select>
+                <label class="q-chk"><input type="checkbox" id="shuf" checked> สุ่มลำดับ</label>
+                <label class="q-lim">ฝึกครั้งละ <input id="lim" type="number" inputmode="numeric" min="1" placeholder="ทั้งหมด"> คำ</label>
+                <button type="button" id="pickBtn">เลือกคำเอง</button>
+                <button type="button" id="pickClr" hidden>ล้างที่เลือก</button>
+                <button type="button" id="restart" class="primary" style="margin-left:auto">เริ่มชุดใหม่</button>
             </div>
-            <div class="fc-opts2">
-                <label><input type="checkbox" id="shuf" checked> สุ่มลำดับ</label>
-                <button type="button" id="restart" class="primary">เริ่มชุดใหม่</button>
+            <div id="coverInfo" class="cover-info" hidden>
+                <span id="coverTxt"></span>
+                <button type="button" id="coverReset">เริ่มรอบครบใหม่</button>
             </div>
         </div>
 
-        <div id="fc" class="fc-card" tabindex="0" role="button" aria-label="แตะเพื่อพลิกการ์ด"></div>
-        <div class="fc-nav">
-            <button type="button" id="prev">← ก่อนหน้า</button>
-            <button type="button" id="flip">🔄 พลิก</button>
-            <button type="button" id="next">ถัดไป →</button>
+        <!-- พื้นที่การ์ด: กรอบเดียวกับพื้นที่ฝึกพิมพ์ (card-play) -->
+        <div class="card-play fc-play">
+            <div id="fc" class="fc-card" tabindex="0" role="button" aria-label="แตะเพื่อพลิกการ์ด"></div>
+            <div class="fc-rate">
+                <button type="button" id="no" class="fc-no">ยังไม่จำ (1)</button>
+                <button type="button" id="yes" class="fc-yes">จำได้แล้ว (2)</button>
+            </div>
+            <div class="fc-nav">
+                <button type="button" id="prev">← ก่อนหน้า</button>
+                <button type="button" id="flip">🔄 พลิก</button>
+                <button type="button" id="next">ถัดไป →</button>
+            </div>
+            <p class="hint">แตะการ์ด / Space เพื่อพลิก · ลูกศรซ้ายขวาเปลี่ยนการ์ด · 1 = ยังไม่จำ, 2 = จำได้แล้ว · S = ติดดาว</p>
         </div>
-        <div class="fc-rate">
-            <button type="button" id="no" class="fc-no">ยังไม่จำ (1)</button>
-            <button type="button" id="yes" class="fc-yes">จำได้แล้ว (2)</button>
-        </div>
-        <p class="hint">แตะการ์ด / Space เพื่อพลิก · ลูกศรซ้ายขวาเปลี่ยนการ์ด · 1 = ยังไม่จำ, 2 = จำได้แล้ว</p>
+        </section>
+
+        <!-- แท็บ "ผลของฉัน / ทบทวน": รายการคำตามสถานะการ์ด (แยกจากผลของหน้าฝึกพิมพ์) -->
+        <section id="fcLog" hidden>
+            <div class="card">
+                <div class="q-ctl">
+                    <select id="lgFilter" aria-label="กรองผล">
+                        <option value="l">ยังไม่จำ</option>
+                        <option value="k">จำได้แล้ว</option>
+                        <option value="seen">ดูแล้วทั้งหมด</option>
+                        <option value="star">ติดดาว</option>
+                        <option value="n">ยังไม่เคยดู</option>
+                    </select>
+                    <button type="button" id="lgReview" class="primary">ทบทวนรายการนี้</button>
+                    <button type="button" id="lgReset" style="margin-left:auto">ล้างผลการ์ดชุดนี้</button>
+                </div>
+                <div id="lgMsg" class="hint" aria-live="polite"></div>
+            </div>
+            <div class="card">
+                <div id="lgCount" class="hint"></div>
+                <!-- แถบเลือกคำ: โผล่เมื่อติ๊กคำอย่างน้อย 1 คำ -->
+                <div id="lgSelBar" class="sel-bar" hidden>
+                    <span id="lgSelN"></span>
+                    <button type="button" id="lgSelReview" class="primary">ทบทวนที่เลือก</button>
+                    <button type="button" id="lgSelClr">ล้าง</button>
+                </div>
+                <table>
+                    <thead><tr><th class="sel-th"><input type="checkbox" id="lgSelAll" aria-label="เลือกทั้งหมด"></th><th>คำ (กดดูรายละเอียด)</th><th>พินอิน / คำแปล</th><th>สถานะ</th><th></th></tr></thead>
+                    <tbody id="lgRows"></tbody>
+                </table>
+                <button type="button" id="lgMore" hidden style="margin-top:10px">แสดงเพิ่ม</button>
+            </div>
+        </section>
     </div>
+    <div id="charModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="cmWord">
+        <div class="modal-card">
+            <div class="modal-head">
+                <div>
+                    <div id="cmWord" class="zh" lang="zh-CN"></div>
+                    <div id="cmWordInfo" class="hint" style="text-align:left"></div>
+                    <button type="button" id="cmStroke" class="v-stroke v-stroke-sm">✍ ดูลำดับการเขียน</button>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center">
+                    <span id="cmInfoSlot"></span>
+                    <span id="cmStarSlot"></span>
+                    <button type="button" id="cmClose" aria-label="ปิด">✕</button>
+                </div>
+            </div>
+            <div id="cmTabs" class="chips"></div>
+            <div id="cmBody"></div>
+        </div>
+    </div>
+
+    <div id="strokeModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="swTitle">
+        <div class="modal-card sw-card">
+            <div class="modal-head">
+                <div id="swTitle" class="sw-title zh" lang="zh-CN"></div>
+                <button type="button" id="swClose" aria-label="ปิด">✕</button>
+            </div>
+            <div id="swBox" class="sw-box"></div>
+            <div id="swMsg" class="hint"></div>
+            <div class="sw-actions">
+                <button type="button" id="swReplay" class="primary">▶ เล่นซ้ำทั้งคำ</button>
+                <select id="swSpeed" aria-label="ความเร็ว">
+                    <option value="0.6">ช้า</option>
+                    <option value="1" selected>ปกติ</option>
+                    <option value="2">เร็ว</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
     <script>var HSK_DATA = {};</script>
+    <script src="data/chars.js"></script>
+    <script src="data/chars-extra.js"></script>
+    <script src="data/tags.js"></script>
+    <script src="uniq.js"></script>
+    <script src="fav.js"></script>
+    <script src="info.js"></script>
+    <script src="pick.js"></script>
+    <script src="ex.js"></script>
+    <script src="wordmodal.js"></script>
     <script src="flash.js"></script>
+    <script src="ux.js"></script>
 </body>
 
 </html>

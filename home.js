@@ -51,7 +51,7 @@
       for (const f in T) T[f] += s[f];
       const sec = document.createElement('section'); sec.className = 'card lvbox';
       sec.innerHTML = `
-        <div class="lv-top"><div><span class="lv-name">${label}</span> <span class="lv-count">${fmt(n)} คำ</span></div>
+        <div class="lv-top"><div><span class="lv-name">${label}</span> <span class="lv-count">${fmt(n)} คำ</span> <a class="lv-fav" data-lv="${k}" href="vocab.html?lv=${k}&fav=1" hidden></a> <button type="button" class="lv-uniq" data-lv="${k}" title="ดูตัวจีนใหม่ของระดับนี้ (ไม่ซ้ำกับระดับก่อนหน้า)">🔢 ไม่ซ้ำ</button></div>
           <a class="lv-log" href="quiz.html?lv=${k}&tab=log">ผลของฉัน ›</a></div>
         <div class="stats">
           <div><strong>${fmt(s.fresh)}</strong>ยังไม่เคยตอบ</div>
@@ -65,11 +65,57 @@
           <a class="lv-tile${s.no ? '' : ' dim'}" href="quiz.html?lv=${k}&mode=wrong"><b>◆ ทบทวน</b><small>${s.no ? 'ตอบผิดล่าสุด ' + fmt(s.no) + ' คำ' : 'ยังไม่มีคำที่ต้องทบทวน'}</small></a>
           <a class="lv-tile" href="flash.html?lv=${k}"><b>🗂 แฟลชการ์ด</b><small>พลิกการ์ดจำคำ</small></a>
         </div>`;
+      sec.querySelector('.lv-uniq').onclick = () => { if (window.showUniqList) window.showUniqList(k); };   // เปิดป๊อปอัปตัวจีนไม่ซ้ำของระดับนี้
       box.append(sec);
     }
     const TOT = LEVELS.reduce((s, l) => s + l[2], 0);
     $h('aOk').textContent = fmt(T.ok); $h('aAll').textContent = fmt(TOT);
     $h('aFill').style.width = Math.max(T.ok ? 0.8 : 0, T.ok / TOT * 100).toFixed(2) + '%'; $h('aBar').setAttribute('aria-valuenow', T.ok);
   }
-  migrateIfNeeded(render);
+
+  /* ---------- สรุปคำที่ติดดาว ---------- */
+  // อัปเดตกล่อง "คำที่ติดดาว" ด้านบน + ป้าย ★ จำนวนในการ์ดแต่ละระดับ (ไม่ต้องวาดการ์ดใหม่ทั้งหมด)
+  function renderFav() {
+    const total = FAV.count();
+    $h('favIc').innerHTML = FAV.svg(total > 0, 22);
+    $h('favIc').classList.toggle('on', total > 0);
+    $h('favN').textContent = fmt(total);          // ตัวเลขจำนวนคำที่ติดดาวบนปุ่มในแถบบน
+    $h('favView').title = total ? 'ดูคำที่ติดดาวทั้งหมด' : 'ยังไม่มีคำที่ติดดาว กดดาวที่คำเพื่อเก็บไว้ทบทวน';
+    document.querySelectorAll('.lv-fav').forEach(a => {
+      const c = FAV.count(a.dataset.lv);
+      a.hidden = !c; a.innerHTML = FAV.svg(true, 14) + ' ' + fmt(c);
+      a.title = 'คำที่ติดดาวใน ' + a.dataset.lv;
+    });
+  }
+  $h('favView').onclick = () => { if (window.showFavList) window.showFavList(); };
+  window.onFavChange = renderFav;        // vocab.js เรียกทุกครั้งที่กดดาวในป๊อปอัป
+
+  migrateIfNeeded(() => { render(); renderFav(); });
+})();
+
+
+// ---------- sidebar หมวดหมู่ (เปิดจากปุ่มวงกลมบนแถบบน) ----------
+// รายชื่อหมวด/จำนวนคำมาจาก TAGS (data/tags.js) แตะหมวดแล้วไปหน้า cats.html
+(function () {
+  const $h = id => document.getElementById(id);
+  if (typeof TAGS === 'undefined') return
+  const n = {};
+  for (const lv in TAGS.d) for (const id in TAGS.d[lv]) { const c = TAGS.d[lv][id].split('|')[0]; if (c) n[c] = (n[c] || 0) + 1 }
+  const list = $h('cdList');
+  // แต่ละหมวดเป็นลิงก์ไปหน้า cats.html?cat=รหัส (ดูคำทั้งหมดของหมวดเต็มหน้าจอ มีปุ่มฝึกพิมพ์/Flashcard อยู่ในหน้านั้น)
+  for (const [code, name, ic] of TAGS.cats) {
+    const a = document.createElement('a'); a.className = 'cd-row'; a.href = 'cats.html?cat=' + code;
+    a.innerHTML = '<span class="cat-ic">' + ic + '</span><span class="cat-nm">' + name + '</span><span class="cat-n">' + (n[code] || 0).toLocaleString('en-US') + '</span>';
+    list.append(a);
+  }
+  const side = $h('catDrawer'), scrim = $h('cdScrim');
+  // sidebar อยู่ใต้แถบบน (navbar): วัดขอบล่างของ navbar แล้วใช้เป็นตำแหน่งบนของ sidebar และฉากหลัง
+  const place = () => { const nb = document.querySelector('.topnav'); document.documentElement.style.setProperty('--cd-top', (nb ? Math.max(0, Math.round(nb.getBoundingClientRect().bottom)) : 0) + 'px') };
+  const set = on => { side.classList.toggle('open', on); scrim.hidden = !on; if (on) place() };   // วัดตำแหน่งหลังล็อกหน้าแล้ว
+  window.addEventListener('resize', () => { if (side.classList.contains('open')) place() });
+  // เมนู "หมวดหมู่" ในแถบบน/แท็บล่างของหน้าหลัก = เปิด sidebar หมวดหมู่ (หน้าอื่นเป็นลิงก์ไปหน้า cats.html ตามปกติ)
+  document.querySelectorAll('[data-nav="cats"]').forEach(a => { a.onclick = e => { e.preventDefault(); set(!side.classList.contains('open')) } });
+  $h('cdClose').onclick = () => set(false);
+  scrim.onclick = () => set(false);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && side.classList.contains('open')) set(false) });
 })();

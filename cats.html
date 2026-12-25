@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>หมวดหมู่คำศัพท์ · HSK 3.0</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="vocab.css">
+    <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="nav.css">
+</head>
+
+<body class="cats-page">
+    <script src="nav.js"></script>
+    <div class="wrap">
+        <div class="card v-controls">
+            <div class="cat-bar2">
+                <select id="catSel" aria-label="เลือกหมวดหมู่"></select>
+                <a id="cQuiz" class="btnlink primary" href="quiz.html">✍ ฝึกพิมพ์หมวดนี้</a>
+                <a id="cFlash" class="btnlink" href="flash.html">🗂 Flashcard หมวดนี้</a>
+            </div>
+            <input id="q" class="v-search" type="search" placeholder="ค้นหาในหมวดนี้: ตัวจีน / พินอิน / คำแปล" autocomplete="off">
+            <div class="v-opts"><span id="vCount" class="pos"></span></div>
+        </div>
+
+        <div id="grid" class="v-grid"></div>
+        <button type="button" id="vMore" class="primary v-more" hidden></button>
+        <p id="vEmpty" class="hint" hidden>ไม่พบคำศัพท์ที่ตรงกับการค้นหา</p>
+        <p class="hint">หมวดหมู่ถูกจัดโดย Claude จากความรู้ทั่วไป ไม่ใช่ข้อมูลทางการ บางคำอาจจัดหมวดคลาดเคลื่อนหรือไม่มีหมวด</p>
+    </div>
+
+    <div id="wordModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="vmWord">
+        <div class="modal-card v-modal-card">
+            <div class="v-modal-top">
+                <span id="vmInfoSlot" style="width:36px;display:flex"></span>
+                <span id="vmStarSlot" style="width:36px;display:flex"></span>
+                <div id="vmMeta" class="v-modal-meta"></div>
+                <button type="button" id="vmClose" aria-label="ปิด">✕</button>
+            </div>
+            <div id="vmWord" class="v-modal-zh zh" lang="zh-CN"></div>
+            <div id="vmPy" class="v-modal-py"></div>
+            <div id="vmTh" class="v-modal-th"></div>
+            <div id="vmEn" class="v-modal-en"></div>
+            <div id="vmPos" class="v-modal-en"></div>
+            <button type="button" id="vmStroke" class="v-stroke">✍ ดูลำดับการเขียน (แอนิเมชัน)</button>
+
+            <div id="vmCharBox" class="v-char-box" hidden>
+                <div class="v-char-title">กดที่ตัวอักษรเพื่อดูความหมายเดี่ยว</div>
+                <div id="vmCharTabs" class="chips"></div>
+                <div id="vmCharBody"></div>
+            </div>
+
+            <div class="v-modal-nav">
+                <button type="button" id="vmPrev">← คำก่อนหน้า</button>
+                <button type="button" id="vmNext">คำถัดไป →</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="strokeModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="swTitle">
+        <div class="modal-card sw-card">
+            <div class="modal-head">
+                <div id="swTitle" class="sw-title zh" lang="zh-CN"></div>
+                <button type="button" id="swClose" aria-label="ปิด">✕</button>
+            </div>
+            <div id="swBox" class="sw-box"></div>
+            <div id="swMsg" class="hint"></div>
+            <div class="sw-actions">
+                <button type="button" id="swReplay" class="primary">▶ เล่นซ้ำทั้งคำ</button>
+                <select id="swSpeed" aria-label="ความเร็ว">
+                    <option value="0.6">ช้า</option>
+                    <option value="1" selected>ปกติ</option>
+                    <option value="2">เร็ว</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <script>var HSK_DATA = {}; window.VOCAB_SCOPE = 'cat';</script>
+    <script src="data/chars.js"></script>
+    <script src="data/chars-extra.js"></script>
+    <script src="data/tags.js"></script>
+    <script src="uniq.js"></script>
+    <script src="fav.js"></script>
+    <script src="info.js"></script>
+    <script src="ex.js"></script>
+    <script src="vocab.js"></script>
+</body>
+
+</html>

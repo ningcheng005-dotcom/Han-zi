@@ -8,15 +8,22 @@
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="vocab.css">
     <link rel="stylesheet" href="theme.css">
+    <link rel="stylesheet" href="nav.css">
 </head>
 
 <body class="home">
+    <script src="nav.js"></script>
     <!-- ฉากหลังฝ้าตอนเปิดผลค้นหา: บังทั้งหน้าไม่ให้กดของข้างหลัง กดที่นี่เพื่อปิด -->
     <div id="resBack" class="res-back" hidden></div>
-    <div class="header navbar">
-        <div class="nav-row">
-            <h1>ฝึกจำตัวจีน</h1><button type="button" id="theme">🌙</button>
-        </div>
+    <!-- sidebar หมวดหมู่ (เลื่อนออกมาจากด้านซ้าย ไม่ต้องเปิดหน้าใหม่) -->
+    <div id="cdScrim" class="cd-scrim" hidden></div>
+    <aside id="catDrawer" class="cd-side" aria-label="หมวดหมู่คำศัพท์">
+        <div class="cd-head"><b>🗂️ หมวดหมู่คำศัพท์</b><button type="button" id="cdClose" aria-label="ปิด">✕</button></div>
+        <small class="cd-sub">รวมทุกระดับ HSK · แตะหมวดเพื่อดูคำทั้งหมด</small>
+        <div id="cdList"></div>
+    </aside>
+    <section class="navbar hero">
+        <h1>ฝึกจำตัวจีน HSK 3.0</h1>
         <div class="nav-prog">
             <span><strong id="aOk">0</strong> / <span id="aAll">11,000</span> คำที่ตอบถูก</span>
             <div class="bar" id="aBar"><i id="aFill" style="width:0%"></i></div>
@@ -29,13 +36,17 @@
                 <span id="vCount" class="pos"></span>
                 <button type="button" id="resClose" aria-label="ปิด">✕</button>
             </div>
+            <div id="favAct" class="fav-act" hidden>
+                <a class="btnlink" href="quiz.html?cat=fav">⌨ ฝึกพิมพ์คำที่ติดดาวทั้งหมด</a>
+                <a class="btnlink" href="flash.html?cat=fav">🃏 Flashcard คำที่ติดดาวทั้งหมด</a>
+            </div>
             <div class="res-body">
                 <div id="grid" class="v-grid"></div>
                 <button type="button" id="vMore" class="primary v-more" hidden></button>
                 <p id="vEmpty" class="hint" hidden>ไม่พบคำศัพท์ที่ตรงกับการค้นหา</p>
             </div>
         </div>
-    </div>
+    </section>
 
     <div class="wrap">
         <p id="homeMsg" class="hint" aria-live="polite"></p>
@@ -45,7 +56,8 @@
     <div id="wordModal" class="modal" hidden role="dialog" aria-modal="true" aria-labelledby="vmWord">
         <div class="modal-card v-modal-card">
             <div class="v-modal-top">
-                <span style="width:36px"></span>
+                <span id="vmInfoSlot" style="width:36px;display:flex"></span>
+                <span id="vmStarSlot" style="width:36px;display:flex"></span>
                 <div id="vmMeta" class="v-modal-meta"></div>
                 <button type="button" id="vmClose" aria-label="ปิด">✕</button>
             </div>
@@ -89,6 +101,11 @@
     <script>var HSK_DATA = {}; window.VOCAB_SCOPE = 'all';</script>
     <script src="data/chars.js"></script>
     <script src="data/chars-extra.js"></script>
+    <script src="data/tags.js"></script>
+    <script src="uniq.js"></script>
+    <script src="fav.js"></script>
+    <script src="info.js"></script>
+    <script src="ex.js"></script>
     <script src="vocab.js"></script>
     <script src="home.js"></script>
 </body>

@@ -717,3 +717,291 @@ body:has(#resPop:not([hidden])) { overflow: hidden; }
   box-shadow: 0 24px 60px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 255, 255, .12) inset;
 }
 .res-head { border-bottom-color: rgba(128, 128, 160, .25); }
+
+
+/* =====================================================================
+   ระบบติดดาว (★) — ปุ่มไอคอนอย่างเดียว ไม่มีข้อความ
+   ===================================================================== */
+:root { --star: #e39a00; }
+:root[data-theme="dark"] { --star: #ffcf5a; }
+
+@keyframes fx-starpop { 0% { transform: scale(.6) rotate(-20deg); } 60% { transform: scale(1.35) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
+
+/* ปุ่มดาวทรงกลม */
+.star-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 40px;
+  min-width: 40px;
+  height: 40px;
+  min-height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  color: var(--mut);
+  background: transparent;
+  border-color: var(--line);
+}
+.star-btn svg { display: block; }
+.star-btn.on { color: var(--star); border-color: var(--star); background: color-mix(in srgb, var(--star) 14%, transparent); }
+.star-btn.pop svg { animation: fx-starpop .35s ease; }
+@media (hover: hover) { .star-btn:hover { color: var(--star); border-color: var(--star); } }
+
+/* ปุ่มกรอง ★ ในหน้าคลังคำศัพท์ มีตัวเลขจำนวนต่อท้าย */
+.star-filter { width: auto; padding: 0 12px; font-size: .9rem; }
+.star-filter b { font-weight: 700; }
+
+/* ดาวเล็กที่มุมการ์ดคำ */
+.v-item { position: relative; }
+.star-mini { position: absolute; top: 5px; right: 6px; line-height: 0; color: var(--star); pointer-events: none; }
+
+/* ในหน้าฝึกพิมพ์: ดาวที่มุมขวาบนของการ์ดโจทย์ */
+.card-play { position: relative; }
+.q-star { position: absolute; top: 10px; right: 10px; z-index: 2; }
+
+/* ในหน้าแฟลชการ์ด: ดาวที่มุมซ้ายบนของการ์ด */
+.fc-star { position: absolute; top: 6px; left: 8px; z-index: 2; }
+
+/* ในตารางผลของฉัน */
+td .star-btn { width: 34px; min-width: 34px; height: 34px; min-height: 34px; }
+td .star-btn svg { width: 18px; height: 18px; }
+
+/* กล่องสรุป "คำที่ติดดาว" ในหน้าหลัก */
+.fav-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+.fav-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.fav-left small { display: block; color: var(--mut); font-size: .85rem; }
+.fav-ic { color: var(--mut); line-height: 0; }
+.fav-ic.on { color: var(--star); }
+
+/* ป้ายดาวพร้อมจำนวนในการ์ดระดับ */
+.lv-fav {
+  display: inline-flex; align-items: center; gap: 3px;
+  padding: 1px 9px; border-radius: 99px; font-size: .85rem;
+  color: var(--star); background: color-mix(in srgb, var(--star) 14%, transparent);
+}
+.lv-fav[hidden] { display: none; }
+
+
+/* ป๊อปอัปรายละเอียดคำ (หน้าผลของฉัน): กลุ่มคำ+พินอิน+ปุ่มดูลำดับการเขียน อยู่กึ่งกลาง
+   ปุ่มดาวกับปุ่มปิดลอยอยู่มุมขวาบน ส่วนที่เหลือถูกดันลงมาตามความสูงของหัวป๊อปอัป */
+#charModal .modal-head { position: relative; justify-content: center; text-align: center; }
+#charModal .modal-head > div:first-child { width: 100%; padding: 0 84px; text-align: center; }
+#charModal #cmWordInfo { text-align: center !important; }
+#charModal .v-stroke-sm { margin: 10px auto 2px; }
+#charModal .modal-head > div:last-child { position: absolute; top: 0; right: 0; }
+
+/* เลื่อนกลุ่มคำศัพท์ลงมา ให้ต่ำกว่าแถวปุ่มดาว/✕ ที่อยู่บนสุด */
+#charModal .modal-head > div:first-child { padding-top: 68px; }
+
+/* ป๊อปอัปรายละเอียดคำ: คำศัพท์เด่นที่สุด รองลงมาคือพินอิน/คำแปล ปุ่มดูลำดับการเขียนขนาดเท่าเดิม */
+#charModal #cmWord { font-size: clamp(2.8rem, 11vw, 3.8rem); line-height: 1.15; }
+#charModal #cmWordInfo { font-size: 1.2rem; font-weight: 500; color: var(--ink); line-height: 1.4; margin-top: 4px; }
+
+/* ===== เลือกจำนวนคำ / เลือกคำเอง (flashcard + ฝึกพิมพ์) ===== */
+.pk-opts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.pk-opts input[type=number], .pk-n { width: 4.5em; text-align: center; }
+.pk-opts button.on { border-color: var(--red); color: var(--red); }
+.pk-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 0; }
+.pk-q { flex: 1 1 100%; }
+.pk-rnd { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+.pk-list { overflow-y: auto; max-height: 48vh; }
+.pk-row { cursor: pointer; align-items: center; }
+.pk-row input { width: 20px; height: 20px; flex: none; accent-color: var(--red); }
+.pk-row[hidden] { display: none; }
+.pk-cnt { text-align: center; padding: 6px 0; color: var(--mut); font-size: .9rem; }
+
+/* ===== ติ๊กเลือกคำในตาราง "ผลของฉัน" + แถบเลือก ===== */
+.sel-th, .sel-td { width: 2.4em; text-align: center; }
+.sel-th input, .sel-cb { width: 20px; height: 20px; accent-color: var(--red); cursor: pointer; }
+.sel-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 0; position: sticky; top: 0; z-index: 5; background: var(--card); }
+.sel-bar span { font-weight: 700; margin-right: auto; }
+
+/* ===== ตัวเลือกฝึกพิมพ์: ทุกอย่างอยู่แถวเดียว ===== */
+.q-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 8px; }
+.q-ctl select { flex: 0 1 auto; width: 12.5em; max-width: 100%; margin: 0; }
+.q-ctl .range, .q-ctl .q-chk, .q-ctl .q-lim { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; margin: 0; }
+.q-ctl .range input { width: 4.8em; text-align: center; margin: 0; }
+.q-ctl .q-lim input { width: 5.8em; text-align: center; margin: 0; }
+.q-ctl button { margin: 0; white-space: nowrap; }
+.q-ctl #start { margin-left: auto; }
+
+/* ===== ปุ่ม + แผงด้านข้าง "ระดับภาษา" ===== */
+.info-btn { width: 36px; height: 36px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--mut); cursor: pointer; }
+.info-btn svg { display: block; }
+.info-btn.on { color: var(--red); border-color: var(--red); background: color-mix(in srgb, var(--red) 10%, transparent); }
+@media (hover: hover) { .info-btn:hover { color: var(--red); border-color: var(--red); } }
+
+.in-panel { position: fixed; z-index: 130; background: var(--card); color: var(--ink); border: 1px solid var(--line); box-shadow: 0 18px 50px rgba(30, 40, 80, .28); overflow-y: auto; outline: none; }
+.in-panel[hidden] { display: none; }
+.in-side { border-radius: 18px; animation: in-slide .24s ease both; }
+.in-sheet { left: 0; right: 0; bottom: 0; max-height: 62vh; border-radius: 20px 20px 0 0; animation: in-up .26s ease both; }
+@keyframes in-slide { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@keyframes in-up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.in-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 0 18px; }
+.in-cap { font-weight: 700; color: var(--red); font-size: .92rem; letter-spacing: .02em; }
+.in-x { width: 34px; height: 34px; padding: 0; border-radius: 10px; }
+.in-title { padding: 2px 18px 8px; font-size: 1.5rem; font-weight: 700; border-bottom: 1px solid var(--line); }
+.in-title small { font-size: .95rem; font-weight: 500; color: var(--mut); }
+.in-body { padding: 6px 18px 16px; }
+.in-sec { padding: 10px 0 4px; }
+.in-h { font-size: .82rem; font-weight: 700; color: var(--mut); margin-bottom: 6px; }
+.in-badge { display: inline-block; padding: 4px 12px; border-radius: 999px; font-weight: 700; font-size: .95rem; background: var(--pill); color: var(--navy); }
+.in-r-c { background: #d8f3e3; color: #14663a; }
+.in-r-s { background: #ffe9c8; color: #8a4b00; }
+.in-r-w { background: #dbe6ff; color: #1e3a8a; }
+.in-r-a { background: #eadcff; color: #5a2a96; }
+.in-p-h, .in-p-u { background: #d8f3e3; color: #14663a; }
+.in-p-r { background: #ffd9d6; color: #a1231a; }
+:root[data-theme="dark"] .in-r-c, :root[data-theme="dark"] .in-p-h, :root[data-theme="dark"] .in-p-u { background: #1d4d36; color: #b9f3d2; }
+:root[data-theme="dark"] .in-r-s { background: #5a3a10; color: #ffd9a0; }
+:root[data-theme="dark"] .in-r-w { background: #27407f; color: #cfdcff; }
+:root[data-theme="dark"] .in-r-a { background: #46307a; color: #e3d4ff; }
+:root[data-theme="dark"] .in-p-r { background: #5e2622; color: #ffc9c4; }
+.in-meter { margin: 10px 2px 4px; }
+.in-bar { position: relative; height: 8px; border-radius: 99px; background: linear-gradient(90deg, #ffb86b, #7bd3a1 35%, #8fb4ff 70%, #c9a6ff); }
+.in-dot { position: absolute; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; background: var(--card); border: 3px solid var(--red); box-shadow: 0 2px 6px rgba(0, 0, 0, .25); transition: left .3s ease; }
+.in-lab { display: flex; justify-content: space-between; margin-top: 6px; font-size: .78rem; color: var(--mut); }
+.in-p { margin: 8px 0 0; line-height: 1.55; font-size: .95rem; }
+.in-cat { display: inline-block; padding: 6px 12px; border-radius: 12px; border: 1px solid var(--line); text-decoration: none; color: var(--ink); font-weight: 600; }
+.in-cat:hover { border-color: var(--red); color: var(--red); }
+.in-warn { margin: 14px 0 0; font-size: .76rem; color: var(--mut); line-height: 1.5; }
+
+/* ===== หน้าหมวดหมู่ + เมนู sidebar ===== */
+.cats-layout { display: grid; grid-template-columns: 270px 1fr; gap: 18px; max-width: 1180px; margin: 0 auto; padding: 14px 16px 40px; align-items: start; }
+.cat-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 10px; box-shadow: 0 8px 28px rgba(30, 40, 80, .08); }
+.cat-side-h { padding: 8px 10px 10px; font-weight: 700; color: var(--navy); }
+.cat-side-h small { display: block; font-weight: 500; color: var(--mut); font-size: .78rem; margin-top: 2px; }
+.cat-item { display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 12px; text-decoration: none; color: var(--ink); transition: background .15s, transform .15s; }
+.cat-item:hover { background: var(--pill); }
+.cat-item.on { background: var(--red); color: #fff; }
+.cat-item.on .cat-n { background: rgba(255, 255, 255, .25); color: #fff; }
+.cat-ic { width: 1.6em; text-align: center; font-size: 1.15rem; }
+.cat-nm { flex: 1; font-size: .93rem; line-height: 1.25; }
+.cat-n { font-size: .75rem; padding: 2px 8px; border-radius: 99px; background: var(--pill); color: var(--mut); font-variant-numeric: tabular-nums; }
+.cat-main { min-width: 0; }
+.cat-top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.cat-top h2 { margin: 0; font-size: 1.5rem; color: var(--navy); }
+.cat-act { display: flex; flex-wrap: wrap; gap: 8px; }
+.cat-act .primary { background: var(--red); color: #fff; border-color: var(--red); }
+.cat-list { margin-top: 12px; display: grid; gap: 8px; }
+.cat-row { display: grid; grid-template-columns: minmax(3.4em, auto) 1fr auto auto; align-items: center; gap: 12px; padding: 10px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; }
+.cat-zh { font-size: 1.7rem; font-weight: 600; color: var(--red); min-width: 3em; }
+.cat-py { font-size: .92rem; color: var(--mut); }
+.cat-th { font-weight: 600; line-height: 1.3; }
+.cat-tags { display: flex; flex-wrap: wrap; gap: 4px; justify-content: flex-end; max-width: 210px; }
+.cat-lv, .cat-tag { font-size: .7rem; padding: 2px 8px; border-radius: 99px; background: var(--pill); color: var(--navy); white-space: nowrap; }
+.cat-more { text-align: center; margin: 14px 0; }
+.cat-menu-btn { display: none; }
+.cat-scrim { position: fixed; inset: 0; z-index: 80; background: rgba(20, 25, 50, .45); backdrop-filter: blur(3px); }
+.cat-scrim[hidden] { display: none; }
+@media (max-width: 860px) {
+  .cats-layout { grid-template-columns: 1fr; padding: 10px 12px 40px; }
+  .cat-menu-btn { display: inline-flex; }
+  .cat-side { position: fixed; z-index: 90; left: 0; top: 0; bottom: 0; width: min(310px, 86vw); max-height: none; border-radius: 0 20px 20px 0; transform: translateX(-105%); transition: transform .25s ease; }
+  .cat-side.open { transform: none; }
+  .cat-row { grid-template-columns: auto 1fr auto; }
+  .cat-tags { grid-column: 2 / 3; grid-row: 2; justify-content: flex-start; max-width: none; }
+  .cat-row .star-btn { grid-column: 3; grid-row: 1; }
+}
+
+/* แถบบอกหมวดบนหน้าฝึกพิมพ์/Flashcard (โหมด ?cat=) */
+.cat-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.cat-bar[hidden] { display: none; }
+.cat-bar > div { flex: 1 1 200px; }
+.cat-bar strong { font-size: 1.1rem; color: var(--navy); margin-right: 8px; }
+.cat-bar small { color: var(--mut); }
+.cat-entry { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--ink); margin-bottom: 12px; padding: 14px 16px; }
+.cat-entry-ic { font-size: 1.8rem; }
+.cat-entry b { display: block; }
+.cat-entry small { color: var(--mut); }
+.cat-entry > div { flex: 1; }
+.cat-entry-go { font-size: 1.4rem; color: var(--red); }
+#catNav { display: flex; flex-direction: column; gap: 2px; margin: 0; }
+
+/* ป้ายระดับ HSK บนการ์ด flashcard (มุมขวาบน) */
+.fc-lvtag { position: absolute; bottom: 12px; right: 14px; font-size: .75rem; padding: 3px 10px; border-radius: 99px; background: var(--pill); color: var(--navy); }
+
+/* โหมด "ฝึกให้ครบ (ไม่ซ้ำ)" */
+.cover-info { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: var(--pill); color: var(--navy); font-weight: 600; }
+.cover-info[hidden] { display: none; }
+.cover-info span { flex: 1 1 220px; }
+
+/* ปุ่มวงกลมในแถบบนของหน้าหลัก (หมวดหมู่ / ติดดาว / ธีม) ขนาดเท่าปุ่มธีม */
+.nav-row { align-items: center; }
+.nav-circles { display: flex; align-items: center; gap: 8px; }
+.nav-circ { position: relative; width: 40px; min-height: 40px; height: 40px; padding: 0; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem; line-height: 1; }
+.nav-circ .fav-ic { line-height: 0; }
+.nav-badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--red); color: #fff; font-size: .68rem; font-weight: 700; line-height: 18px; text-align: center; box-sizing: border-box; }
+@media (hover: hover) { .nav-circ:hover { transform: scale(1.1); } }
+
+/* sidebar หมวดหมู่ในหน้าหลัก */
+.cd-scrim { position: fixed; left: 0; right: 0; bottom: 0; top: var(--cd-top, 0px); z-index: 26; background: rgba(20, 25, 50, .45); backdrop-filter: blur(3px); }
+.cd-scrim[hidden] { display: none; }
+.cd-side { position: fixed; z-index: 28; left: 0; top: var(--cd-top, 0px); bottom: 0; width: min(330px, 88vw); overflow-y: auto; background: var(--card); color: var(--ink); border-radius: 0 20px 0 0; padding: 12px; box-shadow: 8px 0 30px rgba(20, 25, 50, .25); transform: translateX(-108%); transition: transform .25s ease; visibility: hidden; }
+.cd-side.open { transform: none; visibility: visible; }
+.cd-head { display: flex; align-items: center; justify-content: space-between; padding: 6px 6px 2px; color: var(--navy); font-size: 1.05rem; }
+.cd-head button { width: 34px; min-height: 34px; padding: 0; border-radius: 999px; }
+.cd-sub { display: block; color: var(--mut); padding: 0 6px 8px; font-size: .78rem; }
+.cd-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 9px 10px; border: 0; border-radius: 12px; background: transparent; color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.cd-row:hover, .cd-item.open .cd-row { background: var(--pill); }
+.cd-act { display: none; gap: 6px; flex-wrap: wrap; padding: 4px 10px 10px 44px; }
+.cd-item.open .cd-act { display: flex; }
+.cd-act a { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: .85rem; text-decoration: none; }
+.cd-act button { min-height: 0; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: .85rem; cursor: pointer; }
+.cd-act button:hover { border-color: var(--red); }
+.cd-act a:first-child { background: var(--red); color: #fff; border-color: var(--red); }
+.cd-act a:hover { border-color: var(--red); }
+
+/* ปุ่ม "ไม่ซ้ำ" บนการ์ดระดับ + เครื่องหมายฝึกแล้วในป๊อปอัปตัวจีนไม่ซ้ำ */
+.lv-uniq { min-height: 0; padding: 2px 10px; border-radius: 99px; font-size: .75rem; font-weight: 600; background: var(--pill); color: var(--navy); border: 1px solid var(--line); cursor: pointer; vertical-align: middle; }
+.lv-uniq:hover { border-color: var(--red); }
+.v-item.v-done { position: relative; }
+.v-item.v-done::after { content: "✓"; position: absolute; top: 4px; right: 7px; font-size: .75rem; font-weight: 700; color: var(--ok); }
+
+/* sidebar หมวดหมู่: แถวเป็นลิงก์ / ล็อกหน้าข้างหลังไม่ให้เลื่อนตอนเปิดเมนู */
+a.cd-row { text-decoration: none; box-sizing: border-box; }
+.cd-side { overscroll-behavior: contain; }
+body:has(.cd-side.open) { overflow: hidden; }   /* ล็อกเฉพาะ body (ไม่ล็อก html) เพื่อให้ navbar แบบ sticky ยังอยู่ที่เดิม */
+html { scrollbar-gutter: stable; }
+
+/* หน้า cats.html: คำทั้งหมดของหมวดเต็มหน้าจอ */
+.cats-page .wrap { max-width: none; padding-left: clamp(12px, 3vw, 48px); padding-right: clamp(12px, 3vw, 48px); }
+.cat-bar2 { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.cat-bar2 select { flex: 1 1 220px; min-width: 0; }
+.v-item-th { max-width: 100%; }
+.res-pop .v-grid, .cats-page .v-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+@media (max-width: 600px) { .res-pop .v-grid, .cats-page .v-grid { grid-template-columns: repeat(auto-fill, minmax(105px, 1fr)); } }
+
+/* ===== แฟลชการ์ด: ใช้กรอบ card-play เหมือนหน้าฝึกพิมพ์ (การ์ดข้างในไม่มีกรอบซ้อน) ===== */
+.fc-play { position: relative; }
+.fc-play .fc-card { background: none; border: 0; box-shadow: none; margin: 0; min-height: min(320px, 42vh); padding: 46px 8px 14px; }
+.fc-play .fc-card:hover, :root[data-theme="dark"] .fc-play .fc-card:hover { transform: none; box-shadow: none; }
+.fc-play .fc-star { left: auto; right: 10px; top: 10px; }   /* ดาวมุมขวาบน เหมือนหน้าฝึกพิมพ์ */
+.fc-play .fc-idx { position: absolute; top: 14px; left: 0; right: 0; }
+.fc-play .fc-nav, .fc-play .fc-rate { margin-top: 10px; }
+
+/* ===== ประโยคตัวอย่างในป๊อปอัปคำ (ex.js) ===== */
+.ex-box { margin: 12px 0 4px; padding: 10px 14px; border: 1px solid var(--line, #e5d6d6); border-left: 4px solid var(--red); border-radius: 12px; text-align: left; background: color-mix(in srgb, var(--red) 5%, transparent); }
+.ex-title { font-size: .78rem; font-weight: 700; color: var(--red); margin-bottom: 4px; }
+.ex-zh { font-size: 1.25rem; line-height: 1.5; }
+.ex-py { font-size: .92rem; color: var(--red); }
+.ex-th { font-size: .95rem; margin-top: 2px; }
+
+/* ===== ป๊อปอัปคำ: เนื้อหายาว (มีประโยคตัวอย่าง + คำ 2 ตัวขึ้นไป) ให้เลื่อนลงดูได้ทั้งป๊อปอัป ===== */
+.v-modal-card, #charModal .modal-card { overflow-y: auto; overscroll-behavior: contain; }
+.v-modal-card > *, #charModal .modal-card > * { flex-shrink: 0; }
+.v-char-box, #vmCharBody, #vmCharBody .cm-rel, #cmBody, #cmBody .cm-rel { flex: none; overflow: visible; }
+.v-modal-nav { position: sticky; bottom: 0; background: var(--card); z-index: 2; }   /* ปุ่มคำก่อนหน้า/ถัดไป ติดขอบล่างตลอด */
+
+/* ซ่อนแถบเลื่อนด้านขวาของป๊อปอัป (ยังเลื่อนได้ด้วยนิ้ว/ล้อเมาส์ตามปกติ) */
+.modal-card, .v-modal-card, #charModal .modal-card { scrollbar-width: none; -ms-overflow-style: none; }
+.modal-card::-webkit-scrollbar, .v-modal-card::-webkit-scrollbar, #charModal .modal-card::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* ปุ่มฝึกคำที่ติดดาวทั้งหมด (ในป๊อปอัปรายการดาวหน้าหลัก) */
+.fav-act { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 14px 4px }
+.fav-act .btnlink { flex: 1 1 160px; text-align: center }
+
+/* ด้านหน้า flashcard: ปุ่มดูพินอิน + พินอินใต้ตัวจีน */
+.fc-peek { margin-top: 10px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line, rgba(128,128,160,.35)); background: transparent; color: inherit; font: inherit; font-size: 14px; cursor: pointer }
+.fc-peek:hover { background: rgba(128,128,160,.12) }
