@@ -74,7 +74,7 @@
     var bs = lv.querySelectorAll('button'); if (!bs.length) return;
     if (sel.options.length !== bs.length) {
       sel.textContent = '';
-      bs.forEach(function (b, i) { var o = document.createElement('option'); o.value = i; o.textContent = Array.prototype.map.call(b.childNodes, function (n) { return n.textContent.replace(/\s+/g, ' ').trim() }).filter(Boolean).join(' · '); sel.append(o) });
+      bs.forEach(function (b, i) { var o = document.createElement('option'); o.value = i; o.textContent = Array.prototype.map.call(b.childNodes, function (n) { return n.textContent.replace(/\s+/g, ' ').trim() }).filter(Boolean).join(' · '); if (innerWidth < 781) o.textContent = o.textContent.split(' · ')[0]; sel.append(o) });   // มือถือ: โชว์แค่ "HSK 4" ให้พอดีแถบ
     }
     bs.forEach(function (b, i) { if (b.classList.contains('on')) sel.value = i });
     var d = sel.closest('.dd'); if (d && d._refresh) d._refresh();
@@ -112,7 +112,8 @@
     popOpen(false);
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !openDD) popOpen(false) });
-  addEventListener('resize', function () { popOpen(false) });
+  var w0 = innerWidth;   // มือถือ: คีย์บอร์ดขึ้น = ความสูงเปลี่ยน แต่ความกว้างเท่าเดิม → ไม่ต้องปิดชีตตั้งค่า
+  addEventListener('resize', function () { if (innerWidth !== w0) { w0 = innerWidth; popOpen(false) } });
   ['restart', 'start'].forEach(function (id) { var x = document.getElementById(id); if (x) x.addEventListener('click', function () { popOpen(false) }) });
   ctl.addEventListener('input', upd); ctl.addEventListener('change', upd);
   upd(); setInterval(upd, 800);
@@ -124,7 +125,7 @@
 (function () {
   var fc = document.getElementById('fc'), box = fc && fc.closest('.fc-play');
   if (!fc || !box || !document.getElementById('yes')) return;
-  var sx, sy, dx = 0, dy = 0, down = false, moved = false, TH = 120;
+  var sx, sy, dx = 0, dy = 0, down = false, moved = false, TH = innerWidth < 781 ? 80 : 120;   // มือถือ: ปัดสั้นลงเพราะจอแคบ
   function reset() { box.style.transition = 'transform .18s'; box.style.transform = ''; box.classList.remove('sw-r', 'sw-l', 'sw-u', 'sw-d'); setTimeout(function () { box.style.transition = '' }, 200) }
   box.addEventListener('pointerdown', function (e) {
     if (e.button > 0 || e.target.closest('button,a,input,select,.dd')) return;
@@ -156,4 +157,62 @@
     if (!fc.contains(e.target)) fc.click();                                                      // แตะตรงไหนของการ์ดก็พลิก
   }, true);
   fc.addEventListener('animationend', function (e) { if (e.animationName === 'fc-flip') fc.classList.remove('fx-flip') });
+})();
+
+/* ======================================================================
+   มือถือ (จอ <= 780px): หน้าฝึกพอดีจอ ไม่เลื่อน · ไม่มีปุ่ม · คีย์บอร์ดขึ้นแล้วการ์ดยังเห็นครบ
+   - ความสูงหน้า = ความสูง "ส่วนที่มองเห็นจริง" (visualViewport) จึงไม่ถูกคีย์บอร์ดบัง
+   - ตอนคีย์บอร์ดขึ้น: ซ่อนแถบบน/ล่าง ล็อกหน้าไม่ให้เลื่อน (เลื่อนได้เฉพาะในการ์ดถ้าเนื้อหายาว)
+   - ฝึกพิมพ์: Enter/ปุ่มส่งของคีย์บอร์ด = ตรวจ (ว่าง = ดูเฉลย) · เฉลยแล้วแตะการ์ดตรงไหนก็ได้ = ข้อถัดไป
+   ====================================================================== */
+(function () {
+  var mq = window.matchMedia('(max-width:780px)');
+  var quiz = document.getElementById('quiz'), fcs = document.getElementById('fcStudy'), study = quiz || fcs;
+  if (!study) return;
+  var root = document.documentElement, vv = window.visualViewport, maxH = 0;
+  var ans = document.getElementById('ans');
+  if (ans) { ans.setAttribute('enterkeyhint', 'go'); ans.setAttribute('inputmode', 'text') }
+
+  // เปิดโหมด "พอดีจอ" เฉพาะแท็บฝึก (แท็บ "ผลของฉัน" เป็นตารางยาว ต้องเลื่อนได้)
+  function fit() {
+    if (!mq.matches) { root.classList.remove('m-fit', 'kb'); root.style.removeProperty('--vvh'); root.style.removeProperty('--vvt'); return }
+    var h = vv ? vv.height : innerHeight;
+    maxH = Math.max(maxH, innerHeight, h);
+    root.style.setProperty('--vvh', Math.round(h) + 'px');
+    root.style.setProperty('--vvt', Math.round(vv ? vv.offsetTop : 0) + 'px');
+    root.classList.toggle('m-fit', !study.hidden);
+    root.classList.toggle('kb', h < maxH - 120);                 // ความสูงหดเกิน 120px = คีย์บอร์ดขึ้น
+    if (root.classList.contains('m-fit') && root.classList.contains('kb')) window.scrollTo(0, 0);
+  }
+  if (vv) { vv.addEventListener('resize', fit); vv.addEventListener('scroll', fit) }
+  addEventListener('resize', fit); addEventListener('orientationchange', function () { maxH = 0; setTimeout(fit, 300) });
+  new MutationObserver(fit).observe(study, { attributes: true, attributeFilter: ['hidden'] });
+  mq.addEventListener && mq.addEventListener('change', fit);
+  fit(); setInterval(fit, 700);
+
+  // ล็อกการเลื่อนหน้า (นอกการ์ด/เมนู) ตอนอยู่โหมดพอดีจอ — กันหน้าเด้งขึ้นลงตอนพิมพ์
+  document.addEventListener('touchmove', function (e) {
+    if (!root.classList.contains('m-fit')) return;
+    if (e.target.closest('.card-play, .ux-fold, .modal, .dc-ov, .dd-menu') && !e.target.closest('.fc-play')) return;
+    if (e.target.closest('.fc-play')) return;       // แฟลชการ์ด: ใช้ท่าทางปัดของเราเอง
+    e.preventDefault();
+  }, { passive: false });
+
+  if (!ans) return;
+  // คีย์บอร์ดมือถือบางรุ่น Enter มาตอนกำลังพิมพ์ (isComposing) แล้วโค้ดเดิมข้าม → ส่งเองผ่านปุ่มส่งที่ซ่อนอยู่
+  ans.addEventListener('keydown', function (e) {
+    if (!mq.matches || ans.readOnly) return;
+    if (e.key === 'Enter' && (e.isComposing || e.keyCode === 229)) { e.preventDefault(); e.stopImmediatePropagation(); var s = document.getElementById('send'); s && s.click() }
+  }, true);
+  // เฉลยแล้ว (ช่องพิมพ์ readonly + คีย์บอร์ดหุบ) → แตะการ์ดตรงไหนก็ได้ = ข้อถัดไป
+  var play = document.querySelector('.card-play');
+  if (play) play.addEventListener('click', function (e) {
+    if (!mq.matches || !ans.readOnly || e.target.closest('button,a,.q-star,.modal')) return;
+    var s = document.getElementById('send'); s && s.click();
+  });
+  // แตะที่ว่างของการ์ดตอนยังไม่ตอบ = เรียกคีย์บอร์ดกลับมา
+  if (play) play.addEventListener('click', function (e) {
+    if (!mq.matches || ans.readOnly || e.target.closest('button,a,input,.q-star')) return;
+    ans.focus();
+  });
 })();

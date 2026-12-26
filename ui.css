@@ -310,3 +310,81 @@
 .dc-center.sel circle { stroke: var(--ink, #fff); stroke-width: 4 }
 .dc-det[data-role="c"] { border-left-color: #c62828 }
 .dc-det-note { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(245, 184, 61, .12); font-size: .95rem; line-height: 1.5 }
+
+/* =====================================================================
+   มือถือ (<= 780px) — vivo V50 ฯลฯ: พอดีจอ ไม่เลื่อน ไม่มีปุ่ม
+   ===================================================================== */
+@media (max-width: 780px) {
+  /* แถบบน: เมนูระดับ + แท็บ + ปุ่มตั้งค่า (ไอคอน) แถวเดียว */
+  :root .wrap:has(#quiz) > #levels, :root .wrap:has(#fcStudy) > #levels { display: none !important }
+  .ui-bar { display: flex; align-items: center; gap: 8px; margin: 0 0 8px }
+  .ui-bar select { flex: 1; min-width: 0; padding: 9px 10px; font-weight: 700; font-size: .92rem }
+  .ui-bar nav { margin: 0; padding: 3px; background: var(--card); border: 1px solid var(--line); border-radius: 11px; gap: 2px; flex: none; display: flex }
+  .ui-bar nav button { border: 0; background: transparent; color: var(--mut); padding: 7px 10px; border-radius: 8px; font-weight: 600; font-size: .82rem; white-space: nowrap }
+  :root .ui-bar nav button.on { background: var(--pill); color: var(--ink) }
+  .ui-bar .ui-sp { display: none }
+  .ui-bar .ui-set { display: inline-flex; flex: none; padding: 9px 11px; border-radius: 11px }
+  .ui-bar .ui-set .ui-sum, .ui-bar .ui-set .ui-arr { display: none }
+  .ui-bar .ui-set span:first-child { font-size: 0 }
+  .ui-bar .ui-set span:first-child::before { content: '⚙'; font-size: 1.15rem }
+  :root .wrap > .stats, :root #quiz #form > .hint, :root .fc-play > .hint, :root .fc-play .fc-rate, :root .fc-play .fc-nav, :root #quiz #form .row { display: none !important }
+  :root .ux-toggle { display: none !important }
+
+  /* ตั้งค่า = แผ่นเลื่อนลงจากด้านบน (ไม่ดันการ์ด) */
+  :root #quiz > .ux-fold, :root #fcStudy > .ux-fold {
+    display: none; position: fixed !important; z-index: 80; left: 10px !important; right: 10px !important; top: 58px !important; width: auto !important;
+    max-height: calc(var(--vvh, 100vh) - 74px); overflow: auto; margin: 0; padding: 0; box-shadow: 0 22px 54px rgba(0, 0, 0, .55) !important;
+  }
+  :root #quiz > .ux-fold.pop-open, :root #fcStudy > .ux-fold.pop-open { display: block }
+  :root .ux-fold.closed > .q-ctl, :root .ux-fold > .q-ctl { display: flex !important; flex-direction: column; align-items: stretch; gap: 10px; padding: 16px }
+  :root .ux-fold > .q-ctl::before { content: 'ตั้งค่าการฝึก'; font-weight: 800 }
+  :root .q-ctl select { width: 100%; flex: none }
+  :root .q-ctl .q-lim, :root .q-ctl .range { display: flex; justify-content: space-between; align-items: center }
+  :root .q-ctl .q-lim input { width: 6em } :root .q-ctl .range input { width: 5em; text-align: center }
+  :root .q-ctl button { width: 100%; margin: 0 !important }
+  :root .q-ctl #restart, :root .q-ctl #start { order: 99; padding: 12px }
+  :root .cover-info { margin: 0 16px 14px }
+
+  /* ช่องพิมพ์: เรียบ ไม่มีกรอบ */
+  :root #ans, :root #ans:focus { background: transparent !important; border: 0 !important; box-shadow: none !important; outline: 0 !important; border-radius: 0; font-size: 1.6rem; padding: 10px 0; text-align: center }
+  :root #ans::placeholder { color: var(--mut); opacity: .5 }
+  :root #ans[readonly]::placeholder { opacity: 0 }
+  :root #result:not([hidden])::after { content: 'แตะเพื่อไปข้อถัดไป'; display: block; margin-top: 8px; font-size: .8rem; color: var(--mut); text-align: center }
+
+  /* ดาวมุมขวาบนของการ์ด */
+  :root .card-play, :root .fc-play { position: relative }
+  :root .fc-play .fc-star, :root .card-play .q-star { position: absolute; top: 10px; right: 10px; left: auto; z-index: 3 }
+
+  /* แฟลชการ์ด: ปัด/แตะ แทนปุ่ม */
+  :root .fc-play { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent }
+  :root .fc-play.sw-r { box-shadow: inset 0 0 0 3px var(--ok), 0 0 30px color-mix(in srgb, var(--ok) 35%, transparent) !important; background: var(--okbg) }
+  :root .fc-play.sw-l { box-shadow: inset 0 0 0 3px var(--red), 0 0 30px color-mix(in srgb, var(--red) 35%, transparent) !important; background: var(--nobg) }
+  :root .fc-play.sw-u, :root .fc-play.sw-d { box-shadow: inset 0 0 0 2px var(--line-2) !important }
+  :root .fc-play.sw-r::after, :root .fc-play.sw-l::after { position: absolute; top: 12px; font-size: .95rem; font-weight: 800; padding: 5px 12px; border-radius: 99px; z-index: 4 }
+  :root .fc-play.sw-r::after { content: '✓ จำได้'; left: 12px; color: var(--ok) }
+  :root .fc-play.sw-l::after { content: '✗ ยังไม่จำ'; right: 12px; color: var(--red) }
+  :root #fc.fx-flip { animation: fc-flip .28s ease-out }
+  :root .fc-play .fc-card { background: transparent; border: 0; box-shadow: none }
+}
+
+/* โหมดพอดีจอ: หน้าไม่เลื่อน สูงเท่าส่วนที่เห็นจริง (เหนือคีย์บอร์ด) */
+@media (max-width: 780px) {
+  html.m-fit, html.m-fit body { overflow: hidden !important; overscroll-behavior: none }
+  html.m-fit body { position: fixed; left: 0; width: 100%; top: var(--vvt, 0px); height: var(--vvh, 100dvh); display: flex; flex-direction: column; padding: 0 !important; margin: 0 }
+  html.m-fit .topnav { position: static; flex: none }
+  html.m-fit .wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 8px 12px calc(var(--tb-h, 56px) + env(safe-area-inset-bottom) + 8px) !important; margin: 0; overflow: hidden }
+  html.m-fit.kb .topnav, html.m-fit.kb .tabbar, html.m-fit.kb .ui-bar, html.m-fit.kb #catBar { display: none !important }
+  html.m-fit.kb .wrap { padding-bottom: 8px !important; padding-top: 8px !important }
+  html.m-fit #quiz:not([hidden]), html.m-fit #fcStudy:not([hidden]) { flex: 1; min-height: 0; display: flex; flex-direction: column }
+  html.m-fit .card-play { flex: 1; min-height: 0 !important; padding: 14px 14px 12px; overflow-y: auto; overflow-x: hidden; display: flex; flex-direction: column }
+  html.m-fit #play { flex: 1; min-height: 0; display: flex; flex-direction: column }
+  html.m-fit #meta { flex: none; padding: 0 44px; font-size: .78rem }
+  html.m-fit #hanzi { flex: 1 1 auto; min-height: 0; display: flex; align-items: center; justify-content: center; margin: 4px 0; font-size: clamp(3rem, min(21vw, 15vh), 6.5rem); line-height: 1.1; overflow-wrap: anywhere; text-align: center }
+  html.m-fit #result { flex: none; margin: 0 0 6px; padding: 10px 12px; font-size: .95rem }
+  html.m-fit #result .py { font-size: 1.25rem } html.m-fit #result .en { font-size: .95rem; line-height: 1.35 }
+  html.m-fit #form { flex: none }
+  html.m-fit .fc-play { padding: 0 }
+  html.m-fit .fc-play .fc-card { flex: 1; min-height: 0 !important; padding: 44px 14px 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; text-align: center }
+}
+
+@media (max-width: 780px) { .ui-bar nav button { padding: 7px 8px; font-size: .78rem } .ui-bar select { min-width: 84px } }
