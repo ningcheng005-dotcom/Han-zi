@@ -31,6 +31,7 @@ const WM = (() => {
       if (info.lv) right.append(el('span', `คำเดี่ยวใน HSK ${info.lv}`, 'cm-badge'));
     } else right.append(el('div', 'ไม่พบข้อมูลตัวอักษรนี้', 'hint'));
     card.append(right); body.append(card);
+    if (window.DECOMP_UI) body.append(DECOMP_UI.view(ch, c => renderCharDetail(c)));   // แผนผังส่วนประกอบของตัวจีน (decomp.js) กดส่วนประกอบ = ดูตัวนั้นต่อ
     const related = words().filter(w => w.zh.includes(ch) && w.zh !== ch).slice(0, 10);   // คำที่มีตัวนี้ (ไม่รวมตัวเดี่ยว) สูงสุด 10
     if (related.length) {
       body.append(el('div', `คำศัพท์ที่มี “${ch}” ใน ${api.source().label}`, 'cm-rel-title'));

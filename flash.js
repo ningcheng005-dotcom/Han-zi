@@ -89,7 +89,7 @@ $('fc').onclick = () => { if (deck.length) { flipped = !flipped; draw() } };
 $('flip').onclick = $('fc').onclick; $('prev').onclick = () => go(-1); $('next').onclick = () => go(1);
 $('no').onclick = () => rate('l'); $('yes').onclick = () => rate('k');
 $('restart').onclick = () => pick(true); $('deck').onchange = () => pick(); $('side').onchange = draw; $('pyMode').onchange = () => { try { localStorage.setItem('hsk3-flash-py', $('pyMode').value) } catch (e) { } draw() };
-try { const pv = localStorage.getItem('hsk3-flash-py'); if (pv) $('pyMode').value = pv } catch (e) { }   // จำตัวเลือกพินอินที่เลือกไว้
+try { const pv = localStorage.getItem('hsk3-flash-py'); $('pyMode').value = pv === 'on' ? 'on' : 'off' } catch (e) { }   // ค่าเดิม 'กดดูได้' (hint) ถูกยกเลิกแล้ว → ถือเป็นไม่แสดง catch (e) { }   // จำตัวเลือกพินอินที่เลือกไว้
  $('shuf').onchange = () => pick(true);
 $('lim').onchange = () => pick(true);
 // ปุ่ม "เลือกคำเอง": เปิดรายการคำในชุดปัจจุบันให้ติ๊ก

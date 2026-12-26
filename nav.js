@@ -6,6 +6,8 @@
    - ปุ่มสลับธีมใช้ id="theme" เหมือนเดิม ให้สคริปต์ของแต่ละหน้าผูกการทำงานเอง
    ===================================================================== */
 (function () {
+  // ค่าเริ่มต้น: ธีมมืด (ยกเว้นผู้ใช้เคยเลือกธีมสว่างไว้เอง)
+  try { if (localStorage.getItem('theme') !== 'light') document.documentElement.dataset.theme = 'dark' } catch (e) { document.documentElement.dataset.theme = 'dark' }
   // เมนูทั้งหมด: [รหัสหน้า(ชื่อไฟล์), ข้อความ, ไอคอน]
   const LINKS = [['index', 'หน้าหลัก', '🏠'], ['vocab', 'คลังคำศัพท์', '📖'], ['cats', 'หมวดหมู่', '🗂️'], ['quiz', 'ฝึกพิมพ์', '✍️'], ['flash', 'แฟลชการ์ด', '🃏']];
   const file = (location.pathname.split('/').pop() || 'index.html').replace(/\.html?$/, '') || 'index';

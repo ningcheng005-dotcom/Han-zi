@@ -9,6 +9,14 @@
   .wrap > .stats { gap: 6px; margin-bottom: 8px }
   .wrap > .stats div { padding: 6px 4px; font-size: .68rem; border-radius: 12px }
   .wrap > .stats strong { font-size: 1.15rem; line-height: 1.15 }
+  /* flash: ปุ่มให้คะแนนใหญ่และอยู่ใต้การ์ดทันที, ปุ่มนำทางเป็นรอง */
+  .fc-play .fc-rate button { padding: 15px 8px; font-size: 1.05rem }
+  .fc-play .fc-nav button { padding: 9px 6px; font-size: .85rem }
+  .fc-play .hint { display: none }
+}
+
+/* แถบตั้งค่าพับได้ (จอที่ยังไม่กว้างพอจะวางไว้ข้างกล่อง) */
+@media (max-width: 1479px) {
   /* แถบตั้งค่าพับได้ */
   .ux-fold { padding: 0 }
   .ux-toggle { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0; padding: 11px 14px; background: transparent; border: 0; box-shadow: none; text-align: left; font: inherit; font-weight: 600; color: inherit; border-radius: inherit }
@@ -20,8 +28,32 @@
   .ux-fold > .cover-info { margin: 0 14px 10px }
   /* ปุ่มเริ่มใหม่เต็มความกว้างเมื่อเปิดแถบตั้งค่า */
   .ux-fold .q-ctl #restart, .ux-fold .q-ctl #start { flex: 1 1 100%; margin-left: 0 !important; padding: 12px }
-  /* flash: ปุ่มให้คะแนนใหญ่และอยู่ใต้การ์ดทันที, ปุ่มนำทางเป็นรอง */
-  .fc-play .fc-rate button { padding: 15px 8px; font-size: 1.05rem }
-  .fc-play .fc-nav button { padding: 9px 6px; font-size: .85rem }
-  .fc-play .hint { display: none }
 }
+/* ===== จอกว้าง (>=1480px): แผงตั้งค่าอยู่ในพื้นที่ว่างด้านขวา นอกกล่องฝึก กล่องฝึกกว้างเท่าเดิม ===== */
+@media (min-width: 1000px) {
+  .fc-play .fc-card { min-height: min(260px, 36vh) !important; padding-top: 38px !important }
+  .fc-play .fc-rate button { padding: 16px }
+  .fc-play .hint { margin-top: 10px }
+  .wrap > .stats div { padding: 8px 6px }
+  .wrap > .stats strong { font-size: 1.3rem }
+}
+@media (min-width: 1480px) {
+  #fcStudy, #quiz { position: relative }
+  #fcStudy > .ux-fold, #quiz > .ux-fold { position: absolute; left: calc(100% + 18px); top: 0; width: min(280px, calc((100vw - 1000px) / 2 - 32px)); margin: 0; padding: 0 }
+  .ux-toggle { display: none !important }
+  .ux-fold.closed > .q-ctl { display: flex !important }
+  .ux-fold > .q-ctl { padding: 14px; flex-direction: column; align-items: stretch; gap: 10px }
+  .ux-fold > .cover-info { margin: 0 14px 12px }
+  .ux-fold .q-ctl select { width: 100%; flex: none }
+  .ux-fold .q-ctl .q-lim, .ux-fold .q-ctl .range { justify-content: space-between; white-space: normal }
+  .ux-fold .q-ctl .q-lim input { width: 6em }
+  .ux-fold .q-ctl button { width: 100%; margin-left: 0 !important }
+  .ux-fold .q-ctl #restart, .ux-fold .q-ctl #start { order: 99; padding: 12px }
+}
+@media (min-width: 700px) { #quiz #form .row { justify-content: center; gap: 12px } }
+
+/* ===== หน้าหมวดหมู่: การ์ดหมวดเหมือนหน้าหลัก (ใช้สไตล์ .lvbox/.lv-tile จาก theme.css) ===== */
+.cat-cards { margin-bottom: 16px }
+.cat-cards .lvbox.on { outline: 2px solid var(--red); outline-offset: -2px }
+.cat-bar2.has-tiles select { display: none }
+.cats-list-off .v-controls, .cats-list-off #grid, .cats-list-off #vMore, .cats-list-off #vEmpty, .cats-list-off .wrap > p.hint { display: none }

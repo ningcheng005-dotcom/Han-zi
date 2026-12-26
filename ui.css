@@ -1,0 +1,312 @@
+/* =====================================================================
+   ui.css — ดีไซน์ใหม่ทั้งแอป (โหลดเป็นไฟล์สุดท้ายทุกหน้า ทับของเดิมทั้งหมด)
+   แนวคิด: มืดเป็นหลัก · เรียบ แบน ไม่มีไล่สี · สีเน้นสีเดียว (แดงจีน)
+           จัดเป็นกลุ่ม: เมนู → หัวข้อ/ค้นหา → เนื้อหา · หน้าฝึกเป็น "โหมดโฟกัส"
+   ลบ/ปรับกลับ: ถ้าอยากได้ของเดิมคืน ลบบรรทัด <link href="ui.css"> ออกจากหน้านั้น
+   ===================================================================== */
+
+/* ---------- 1) สีและค่ากลาง (ธีมมืด = ค่าเริ่มต้น) ---------- */
+:root[data-theme="dark"] {
+  --bg: #0f1115;
+  --card: #171a21;
+  --pill: #1f232c;            /* พื้นรอง: ปุ่ม/ช่อง/แถบ */
+  --ink: #e9ebf0;
+  --mut: #8d94a3;
+  --line: rgba(255, 255, 255, .09);
+  --line-2: rgba(255, 255, 255, .22);
+  --red: #ef5350;             /* สีเน้นเดียวของทั้งแอป */
+  --navy: #e9ebf0;
+  --ok: #4cc38a;
+  --okbg: rgba(76, 195, 138, .14);
+  --nobg: rgba(239, 83, 80, .14);
+  --star: #f5b83d;
+  --shadow: none;
+  --r: 14px;
+  color-scheme: dark;
+}
+:root:not([data-theme="dark"]) {
+  --bg: #f5f5f3;
+  --card: #ffffff;
+  --pill: #eeeeea;
+  --ink: #1b1d22;
+  --mut: #6a7080;
+  --line: rgba(0, 0, 0, .1);
+  --line-2: rgba(0, 0, 0, .25);
+  --red: #c62828;
+  --navy: #1b1d22;
+  --ok: #1e8e57;
+  --okbg: rgba(30, 142, 87, .12);
+  --nobg: rgba(198, 40, 40, .1);
+  --star: #e09b00;
+  --shadow: none;
+  --r: 14px;
+}
+
+/* พื้นหลังเรียบสีเดียว (เอาไล่สีออก) */
+:root body, :root[data-theme="dark"] body, :root:not([data-theme="dark"]) body { background: var(--bg) !important; color: var(--ink); -webkit-font-smoothing: antialiased }
+:root[data-theme="dark"] h1, :root[data-theme="dark"] .lv-name, :root h1, :root .lv-name { color: var(--ink) }
+
+/* ---------- 2) ส่วนประกอบพื้นฐาน: การ์ด ปุ่ม ช่องกรอก ---------- */
+:root .card, :root .card-play, :root .lv-tile, :root .v-item, :root .stats div, :root .cm-rel-item {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: none !important; backdrop-filter: none;
+}
+:root .card, :root .card-play { padding: 20px }
+:root button, :root select, :root input:not([type=checkbox]):not([type=radio]) {
+  background: var(--pill); border: 1px solid var(--line); border-radius: 10px; color: var(--ink); box-shadow: none; transition: background .15s, border-color .15s;
+}
+:root button:hover { border-color: var(--line-2) }
+:root button.primary, :root .chips button.on, :root nav button.on {
+  background: var(--red); border-color: var(--red); color: #fff;
+}
+:root input:focus, :root select:focus { outline: 0; border-color: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 25%, transparent) }
+:root button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px }
+:root .hint { color: var(--mut) }
+:root .btnlink { color: var(--ink); background: var(--pill); border: 1px solid var(--line); border-radius: 10px }
+
+/* ---------- 3) แถบเมนูบน (กลุ่มที่ 1) ---------- */
+:root .topnav {
+  background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line); box-shadow: none; gap: 28px;
+}
+:root .tn-name { color: var(--ink) }
+:root .tn-logo { border-radius: 9px; background: var(--red); color: #fff }
+:root .tn-links { gap: 2px; margin-left: 4px }
+:root .tn-links a { color: var(--mut); border-radius: 8px; padding: 8px 14px; font-weight: 600; position: relative }
+:root .tn-links a:hover { color: var(--ink); background: var(--pill) }
+:root .tn-links a.on { background: transparent; color: var(--ink) }
+:root .tn-links a.on::after { content: ''; position: absolute; left: 14px; right: 14px; bottom: -13px; height: 2px; border-radius: 2px; background: var(--red) }
+:root .tn-circ { background: var(--pill); border: 1px solid var(--line); color: var(--ink) }
+
+/* ---------- 4) หน้าหลัก ---------- */
+:root .navbar.hero { background: transparent; border: 0; box-shadow: none; padding-top: 34px; padding-bottom: 8px }
+:root .navbar h1 { font-size: 1.9rem; letter-spacing: -.01em; font-weight: 800 }
+:root .nav-prog { color: var(--mut) }
+:root .nav-prog strong { color: var(--ink) }
+:root .bar { height: 6px; background: var(--pill); border-radius: 99px; overflow: hidden }
+:root .bar i { background: var(--red) !important; border-radius: 99px }
+:root .v-search { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px }
+:root #levelCards { gap: 16px }
+:root .lvbox { padding: 22px }
+:root .lv-top { align-items: center; margin-bottom: 14px }
+:root .lv-name { font-size: 1.35rem; font-weight: 800; color: var(--ink) }
+:root .lv-count { background: var(--pill); color: var(--mut); border-radius: 99px; padding: 2px 10px; font-size: .8rem; margin-left: 6px }
+:root .lv-log { color: var(--mut); font-size: .85rem; text-decoration: none }
+:root .lv-log:hover { color: var(--ink) }
+/* ซ่อนตามที่ตกลง: ปุ่ม "ไม่ซ้ำ" และคำอธิบายใต้ปุ่มในการ์ดระดับ */
+:root .lvbox .lv-uniq, :root .lv-tile small { display: none !important }
+/* ตัวเลข 4 ช่อง ในการ์ดระดับ: เป็นแถบเดียวไม่มีกรอบซ้อน */
+:root .lvbox .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-bottom: 16px; background: var(--pill); border-radius: 12px; overflow: hidden }
+:root .lvbox .stats div { background: transparent; border: 0; border-radius: 0; padding: 12px 6px; border-right: 1px solid var(--line) }
+:root .lvbox .stats div:last-child { border-right: 0 }
+:root .lvbox .stats strong { font-size: 1.35rem; font-weight: 800 }
+:root .stats div { font-size: .75rem; color: var(--mut) }
+:root .lv-boxes { grid-template-columns: repeat(4, 1fr); gap: 8px }
+:root .lv-tile { display: flex; align-items: center; justify-content: center; padding: 11px 6px; min-height: 0; text-align: center; background: var(--pill); text-decoration: none; color: var(--ink) }
+:root .lv-tile b { font-size: .92rem; font-weight: 700; color: inherit }
+:root .lv-tile:hover { border-color: var(--line-2) }
+:root .lv-tile-main, :root[data-theme="dark"] .lv-tile-main { background: var(--red); border-color: var(--red); color: #fff }
+:root .lv-tile-main b { color: #fff }
+:root .lv-tile.dim { opacity: .45 }
+
+/* ---------- 5) คลังคำศัพท์ / หมวดหมู่ ---------- */
+:root .chips button { background: var(--pill); border: 1px solid var(--line); border-radius: 99px; padding: 8px 16px; color: var(--mut); font-weight: 600 }
+:root .chips button small, :root .chips button span { color: inherit; opacity: .7 }
+:root .chips button:hover { color: var(--ink) }
+:root .v-controls { background: var(--card) }
+:root .v-grid { gap: 8px }
+:root .v-item { background: var(--card); transition: border-color .15s, background .15s; box-shadow: none }
+:root .v-item:hover { border-color: var(--red); background: var(--pill); transform: none }
+:root .cat-cards .lvbox.on { outline-color: var(--red) }
+
+/* ---------- 6) หน้าฝึก (พิมพ์ + แฟลชการ์ด) = โหมดโฟกัส ---------- */
+/* ตามที่ตกลง: เอาแถบสถิติ 4 ช่อง + ข้อความคีย์ลัดออก */
+:root .wrap:has(#quiz) > .stats, :root .wrap:has(#fcStudy) > .stats,
+:root #quiz #form > .hint, :root .fc-play > .hint { display: none !important }
+/* ชุดบน: เมนูระดับ (แทนปุ่ม 7 ปุ่ม) + แท็บ ฝึก/ผลของฉัน อยู่แถวเดียว */
+.ui-bar { display: none }
+@media (min-width: 781px) {
+  :root .wrap:has(#quiz) > #levels, :root .wrap:has(#fcStudy) > #levels { display: none !important }
+  .ui-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 18px }
+  .ui-bar select { min-width: 150px; font-weight: 700; padding: 10px 14px; cursor: pointer }
+  .ui-bar nav { margin: 0; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; gap: 4px; flex: 0 0 auto }
+  .ui-bar nav button { border: 0; background: transparent; color: var(--mut); padding: 8px 18px; white-space: nowrap; border-radius: 9px; font-weight: 600 }
+  :root .ui-bar nav button.on { background: var(--pill); border-color: transparent; color: var(--ink) }
+  :root .ui-bar nav button { border-color: transparent }
+  .ui-bar .ui-sp { flex: 1 }
+}
+
+/* การ์ดฝึก: ใหญ่ ว่าง อ่านง่าย */
+:root .card-play { padding: 28px 32px 32px; display: flex; flex-direction: column; justify-content: center }
+:root #meta { color: var(--mut); font-size: .85rem; text-align: center }
+:root #hanzi { font-size: clamp(5.5rem, 11vw, 8.5rem); line-height: 1.15; margin: 18px 0 14px; text-align: center; color: var(--ink) }
+:root #ans { font-size: 1.5rem; text-align: center; padding: 16px 18px; border-radius: 14px; background: var(--pill); width: 100% }
+:root #quiz #form .row { margin: 16px 0 0; justify-content: center; gap: 12px }
+:root #quiz #form .row button { padding: 12px 26px; font-weight: 700 }
+:root .q-star, :root .fc-play .q-star { color: var(--star) }
+
+:root .fc-play .fc-card { background: transparent; border: 0; box-shadow: none; min-height: min(360px, 44vh); color: var(--ink) }
+:root .fc-rate { gap: 12px; margin-top: 16px }
+:root .fc-rate button { padding: 16px; font-size: 1.05rem; font-weight: 700; border-radius: 12px }
+:root .fc-rate .fc-no { background: var(--nobg); border-color: color-mix(in srgb, var(--red) 55%, transparent); color: var(--red) }
+:root .fc-rate .fc-yes { background: var(--ok); border-color: var(--ok); color: #fff }
+:root .fc-nav { gap: 8px; margin-top: 10px }
+:root .fc-nav button { background: transparent; border-color: transparent; color: var(--mut); padding: 9px }
+:root .fc-nav button:hover { background: var(--pill); color: var(--ink) }
+
+/* ตารางหน้า "ผลของฉัน" */
+:root table { border-collapse: collapse; width: 100% }
+:root th { color: var(--mut); font-weight: 600; font-size: .8rem; text-align: left; border-bottom: 1px solid var(--line) }
+:root td { border-bottom: 1px solid var(--line) }
+:root tbody tr:hover { background: var(--pill) }
+
+/* จอคอม: ตั้งค่าการฝึก = เมนูเลื่อนลง (dropdown) ที่ปุ่มบนแถบ ไม่กินที่การ์ด */
+@media (min-width: 781px) {
+  :root #quiz > .ux-fold, :root #fcStudy > .ux-fold {
+    display: none; position: fixed; z-index: 70; width: 380px; max-width: calc(100vw - 24px); max-height: calc(100vh - 130px); overflow: auto;
+    margin: 0; padding: 0; box-shadow: 0 22px 54px rgba(0, 0, 0, .5) !important;
+  }
+  :root #quiz > .ux-fold.pop-open, :root #fcStudy > .ux-fold.pop-open { display: block }
+  :root .ux-toggle { display: none !important }
+  :root .ux-fold.closed > .q-ctl, :root .ux-fold > .q-ctl { display: flex !important; flex-direction: column; align-items: stretch; gap: 12px; padding: 18px }
+  :root .ux-fold > .q-ctl::before { content: 'ตั้งค่าการฝึก'; font-weight: 800; font-size: .95rem; margin-bottom: 2px }
+  :root .q-ctl select, :root .q-ctl .dd { width: 100%; flex: none }
+  :root .q-ctl .q-lim, :root .q-ctl .range { display: flex; justify-content: space-between; align-items: center; white-space: normal }
+  :root .q-ctl .q-lim input { width: 6em }
+  :root .q-ctl .range input { width: 5.2em; padding-left: 8px; padding-right: 8px; text-align: center }
+  :root .q-ctl button { width: 100%; margin: 0 !important }
+  :root .q-ctl #restart, :root .q-ctl #start { order: 99; padding: 13px; margin-top: 6px !important }
+  :root .cover-info { margin: 0 18px 16px }
+  /* ปุ่มเปิดเมนูตั้งค่า (ชิดขวาของแถบบน) */
+  .ui-set { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; font-weight: 700; cursor: pointer }
+  .ui-set .ui-sum { font-weight: 400; color: var(--mut); font-size: .82rem; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .ui-set .ui-arr { color: var(--mut); transition: transform .15s }
+  .ui-set[aria-expanded="true"] { border-color: var(--red) }
+  .ui-set[aria-expanded="true"] .ui-arr { transform: rotate(180deg) }
+}
+@media (max-width: 780px) { .ui-set { display: none } }
+
+/* ---------- กว้างเต็มจอ (เหมาะกับโน้ตบุ๊ก ~13-14 นิ้ว) ---------- */
+:root { --maxw: 1640px }
+@media (min-width: 781px) {
+  :root .topnav { padding-left: max(24px, calc((100% - var(--maxw)) / 2 + 24px)); padding-right: max(24px, calc((100% - var(--maxw)) / 2 + 24px)) }
+  :root .navbar { padding-left: max(24px, calc((100% - var(--maxw)) / 2 + 24px)); padding-right: max(24px, calc((100% - var(--maxw)) / 2 + 24px)) }
+  :root .wrap, :root body.home .wrap, :root body.cats-page .wrap, :root .wrap.wide, :root .wrap:has(#quiz), :root .wrap:has(#fcStudy) { max-width: var(--maxw); padding-left: 24px; padding-right: 24px }
+  :root #levelCards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 600px), 1fr)) }
+  :root .v-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) }
+  :root .card-play { min-height: min(640px, calc(100vh - 230px)) }
+  :root #hanzi { font-size: clamp(6rem, 12vw, 10rem) }
+  :root .card-play #ans { max-width: 680px; display: block; margin-left: auto; margin-right: auto }
+  :root .fc-rate, :root .fc-nav { max-width: 760px; width: 100%; margin-left: auto; margin-right: auto }
+}
+
+/* ---------- dropdown สวยๆ แทน <select> เดิม ---------- */
+.dd { position: relative; display: inline-block; min-width: 0 }
+.dd > select { display: none !important }
+.dd-btn { display: flex !important; align-items: center; justify-content: space-between; gap: 10px; width: 100%; text-align: left; padding: 10px 14px; cursor: pointer; font-weight: 600 }
+.dd-btn .dd-t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.dd-btn .dd-c { flex: none; width: 10px; height: 10px; border-right: 2px solid var(--mut); border-bottom: 2px solid var(--mut); transform: rotate(45deg) translateY(-2px); transition: transform .15s }
+.dd.open .dd-btn { border-color: var(--red); box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 22%, transparent) }
+.dd.open .dd-c { transform: rotate(-135deg) translateY(-2px) }
+.dd-menu { position: fixed; z-index: 100001; min-width: 180px; max-height: 340px; overflow: auto; padding: 6px; background: var(--card); border: 1px solid var(--line-2); border-radius: 14px; box-shadow: 0 18px 44px rgba(0, 0, 0, .5); animation: dd-in .12s ease-out }
+@keyframes dd-in { from { opacity: 0; transform: translateY(-4px) } to { opacity: 1; transform: none } }
+.dd-item { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; margin: 0; padding: 10px 12px; border: 0 !important; border-radius: 9px !important; background: transparent !important; color: var(--ink); text-align: left; font-weight: 500; cursor: pointer; white-space: nowrap }
+.dd-item:hover, .dd-item.act { background: var(--pill) !important }
+.dd-item.sel { font-weight: 700 }
+.dd-item.sel::after { content: '✓'; color: var(--red); font-weight: 800 }
+.dd-item:disabled { opacity: .4; cursor: default }
+
+/* ---------- 7) หน้าต่างรายละเอียดคำ (popup) ---------- */
+:root .modal { background: rgba(5, 6, 9, .7); backdrop-filter: blur(3px) }
+:root .v-modal-nav { background: var(--card); padding-top: 10px }
+:root .modal-card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5) }
+:root .dc-open { background: var(--pill); border: 1px solid var(--line); color: var(--ink) }
+:root .dc-open:hover { border-color: var(--red); background: var(--pill) }
+:root .dc-ov { background: var(--bg) }
+:root .dc-ov-h { background: var(--card) }
+:root .dc-row { background: var(--pill) }
+:root .dc-ov-x { background: var(--pill) }
+
+/* ---------- 8) แถบล่างมือถือ ใช้โทนเดียวกัน ---------- */
+:root nav.tabbar { background: color-mix(in srgb, var(--card) 94%, transparent); border-top: 1px solid var(--line) }
+:root .tabbar a.on { color: var(--red) }
+
+/* แถวปุ่มในหน้า ผลของฉัน: ชิดซ้าย เว้นระยะสม่ำเสมอ */
+:root #log .row { margin: 0 0 10px; justify-content: flex-start; gap: 10px }
+
+/* =====================================================================
+   รอบปรับ: หน้าฝึกแบบเรียบ (จอคอม) · คลังคำศัพท์แสดงพินอิน+คำแปล
+   ===================================================================== */
+@media (min-width: 781px) {
+  /* ฝึกพิมพ์: ช่องพิมพ์เรียบ สีเดียวกับพื้นการ์ด ไม่มีกรอบ · ตัดปุ่มส่ง/ไม่รู้ (ใช้ Enter: ว่าง = ดูเฉลย, มีคำ = ตรวจ) */
+  :root #ans, :root #ans:focus { background: transparent !important; border: 0 !important; box-shadow: none !important; outline: 0 !important; border-radius: 0; font-size: 1.7rem; letter-spacing: .01em }
+  :root #ans::placeholder { color: var(--mut); opacity: .5 }
+  :root #quiz #form .row { display: none }
+  /* ดาวมุมขวาบนเหมือนกันทั้งฝึกพิมพ์และแฟลชการ์ด */
+  :root .fc-play .fc-card { position: static }
+  :root .fc-play .fc-star, :root .card-play .q-star { position: absolute; top: 14px; right: 14px; left: auto; z-index: 3 }
+  /* แฟลชการ์ด: ไม่มีปุ่ม — คีย์ 1 2 ← → Space หรือเมาส์/จอสัมผัส (แตะพลิก ปัดซ้ายขวาให้คะแนน ปัดขึ้นลงเปลี่ยนใบ) */
+  :root .fc-play .fc-rate, :root .fc-play .fc-nav { display: none !important }
+  :root .fc-play { touch-action: none; user-select: none; cursor: pointer }
+  :root #fc { position: relative }
+  :root .fc-play.sw-r { box-shadow: inset 0 0 0 3px var(--ok), 0 0 40px color-mix(in srgb, var(--ok) 35%, transparent) !important; background: var(--okbg) }
+  :root .fc-play.sw-l { box-shadow: inset 0 0 0 3px var(--red), 0 0 40px color-mix(in srgb, var(--red) 35%, transparent) !important; background: var(--nobg) }
+  :root .fc-play.sw-u, :root .fc-play.sw-d { box-shadow: inset 0 0 0 2px var(--line-2) !important }
+  :root .fc-play.sw-r::after, :root .fc-play.sw-l::after { position: absolute; top: 22px; font-size: 1.1rem; font-weight: 800; padding: 6px 14px; border-radius: 99px }
+  :root .fc-play.sw-r::after { content: '✓ จำได้'; left: 22px; color: var(--ok) }
+  :root .fc-play.sw-l::after { content: '✗ ยังไม่จำ'; right: 22px; color: var(--red) }
+  :root #fc.fx-flip { animation: fc-flip .28s ease-out }
+  @keyframes fc-flip { from { transform: perspective(900px) rotateY(80deg); opacity: .3 } to { transform: none; opacity: 1 } }
+  /* บรรทัดบอกวิธีเล่นใต้การ์ด (แทนข้อความเดิม) */
+  :root .fc-play .fc-hint { font-size: 0; opacity: .55 }
+  :root .fc-play .fc-hint::after { content: 'แตะ = พลิก · ปัดขวา = จำได้ · ปัดซ้าย = ยังไม่จำ · ปัดขึ้น/ลง = ถัดไป/ก่อนหน้า'; font-size: .8rem; color: var(--mut) }
+  /* เมนูพินอินในแถบบน: กว้างพอดี */
+  .ui-bar > .dd { flex: none }
+  .ui-bar > .dd .dd-btn { padding: 10px 14px; min-width: 170px }
+}
+/* คลังคำศัพท์: เหลือแค่ช่องค้นหา */
+:root .v-controls { background: transparent; border: 0; padding: 0 }
+:root .v-controls .v-opts { display: none }
+:root .v-controls .v-search { width: 100% }
+/* การ์ดคำ: ตัวจีน + พินอิน + คำแปล */
+:root .v-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px }
+:root .v-item { padding: 14px 12px; gap: 5px; min-height: 108px; justify-content: flex-start }
+:root .v-item-zh { font-size: 1.7rem; line-height: 1.2 }
+:root .v-item-py { font-size: .88rem; font-weight: 600; color: var(--red) }
+:root .v-item-th { font-size: .82rem; color: var(--mut); line-height: 1.35 }
+:root .res-pop .v-grid, :root .cats-page .v-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) }
+@media (max-width: 600px) { :root .v-grid { grid-template-columns: repeat(2, 1fr) } }
+:root #ans[readonly]::placeholder { opacity: 0 }
+
+/* ปุ่มเก็บคำ (ดาว) อยู่มุมขวาบนเสมอ */
+:root .v-modal-top #vmInfoSlot { order: 1 }
+:root .v-modal-top #vmMeta { order: 2 }
+:root .v-modal-top #vmStarSlot { order: 3; margin-right: 8px }
+:root .v-modal-top #vmClose { order: 4 }
+@media (min-width: 781px) { :root .fc-play #fc.fc-card, :root .fc-play #fc { position: static !important } }
+
+/* ---------- แผนผังส่วนประกอบ: ขนาด/รายละเอียดเมื่อแตะ ---------- */
+.dc-ov .dc-svg { width: 100%; max-width: 820px; max-height: calc(100vh - 170px); margin: 0 auto; display: block }
+.dc-node { transition: opacity .15s }
+.dc-node:hover rect { stroke-width: 3 }
+.dc-node.sel rect { stroke-width: 3.4; fill: var(--pill, #eee) }
+.dc-row.sel { border-color: var(--red); background: var(--pill) }
+.dc-det { margin: 0 0 12px; padding: 16px 18px; border: 1px solid var(--line); border-left: 4px solid var(--red); border-radius: 14px; background: var(--card) }
+.dc-det[data-role="m"] { border-left-color: #2e7d32 } .dc-det[data-role="s"] { border-left-color: #1e88e5 } .dc-det[data-role="x"] { border-left-color: #8a8a99 }
+.dc-det-top { display: flex; gap: 16px; align-items: center }
+.dc-det-zh { font-size: 3.4rem; line-height: 1.1; flex: none }
+.dc-det-tx { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; min-width: 0 }
+.dc-det-py { font-size: 1.15rem; font-weight: 800 }
+.dc-det-mean { font-size: 1.05rem; line-height: 1.4 }
+.dc-det-sub { margin-top: 10px; color: var(--mut); font-size: .92rem }
+.dc-det-go { margin: 12px 0 0; padding: 9px 16px; font-weight: 700; cursor: pointer }
+@media (min-width: 1000px) { .dc-ov .dc-det { grid-column: 2 } }
+.dc-ov .dc-map { width: 100%; display: block }
+.dc-ov .dc-map .dc-svg { width: 100%; height: auto }
+
+.dc-ov-b { max-width: 1320px !important }
+.dc-ov .dc-svg { max-width: 900px }
+
+.dc-center circle { transition: stroke-width .15s } .dc-center:hover circle { stroke: var(--ink, #fff); stroke-width: 3 }
+.dc-center.sel circle { stroke: var(--ink, #fff); stroke-width: 4 }
+.dc-det[data-role="c"] { border-left-color: #c62828 }
+.dc-det-note { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(245, 184, 61, .12); font-size: .95rem; line-height: 1.5 }

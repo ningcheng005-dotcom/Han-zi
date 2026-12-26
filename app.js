@@ -352,6 +352,7 @@ function renderCharDetail(ch) {
   }
   card.append(right);
   body.append(card);
+  if (window.DECOMP_UI) body.append(DECOMP_UI.view(ch, c => renderCharDetail(c)));   // แผนผังส่วนประกอบของตัวจีน (decomp.js)
 
   const lvLabel = CATMODE ? 'หมวดนี้' : LEVELS.find(l => l[0] === LV)[1];
   const related = WORDS.filter(w => w.zh.includes(ch) && w.zh !== ch).slice(0, 10);   // คำที่มีตัวนี้ (ไม่รวมตัวเดี่ยว) สูงสุด 10

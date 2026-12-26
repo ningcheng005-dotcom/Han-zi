@@ -119,7 +119,7 @@ function makeItem(w, idx) {
     const card = document.createElement('button');
     card.type = 'button'; card.className = 'v-item';
     card.append(el('div', w.zh, 'v-item-zh zh'));
-    if (SCOPE !== 'level') {                                   // ป๊อปอัปหน้าหลักและหน้าหมวดหมู่: ใต้ตัวจีนแสดงพินอิน + คำแปล (ไม่แสดงระดับ HSK)
+    {   // แสดงพินอิน + คำแปลใต้ตัวจีนทุกที่ (ทุกระดับ)                                   // ป๊อปอัปหน้าหลักและหน้าหมวดหมู่: ใต้ตัวจีนแสดงพินอิน + คำแปล (ไม่แสดงระดับ HSK)
         card.append(el('div', w.py.split('|').join(' / '), 'v-item-py'), el('div', w.th, 'v-item-th'));
     }   // ค้นข้ามระดับ: ใต้ตัวจีนบอกว่าอยู่ HSK ระดับไหน
     if (!w.syn && FAV.has(w.lv, w.id)) card.append(FAV.mini());   // คำที่ติดดาวมีดาวเล็กที่มุมการ์ด
@@ -250,6 +250,7 @@ function renderCharDetail(ch) {
     // (ปุ่มดูลำดับการเขียนของตัวเดี่ยวถูกเอาออกแล้ว เหลือปุ่มเดียวด้านบนของป๊อปอัป #vmStroke)
     card.append(right);
     if (!singleMode) body.append(card);   // คำตัวเดียว: ไม่แสดงการ์ดตัวอักษร (ซ้ำกับข้อมูลด้านบน)
+    if (window.DECOMP_UI) body.append(DECOMP_UI.view(ch, c => renderCharDetail(c)));   // แผนผังส่วนประกอบของตัวจีน (decomp.js)
 
     // คำศัพท์อื่นๆ ที่มีตัวอักษรนี้อยู่ข้างใน (แสดงสูงสุด 8 คำ)
     const pool = ALL.length ? ALL : WORDS;
